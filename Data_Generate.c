@@ -90,7 +90,12 @@ int main(int argc, char *argv[]){
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s",filename);
     free(trueWeights);
-    
+    for(int i=0;i<points;i++){
+        free(dataPoints[i]);
+    }
+    free(dataPoints);
+    return 0;
+
 
 }
 
