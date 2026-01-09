@@ -13,15 +13,14 @@
 #include <math.h>
 
 void err(){
+    printf("Error: %s\n", strerror(errno));
     exit(0);
 }
 
 
 double randomDouble(double min, double max){
-    return (double) rand() / RAND_MAX * (min - max) + min;
+    return (double) rand() / RAND_MAX * (max - min) + min;
 }
-
-
 
 double NormalDSampler(int std, int mean){ //generates a random number based on a mean and std from the normal distribution
 
@@ -38,13 +37,14 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
 
 int main(int argc, char *argv[]){
     char* filename;
-    double points,dims;
-    if(argc == 3){
+    int points,dims;
+    if(argc == 4){
         points = argv[1];
         dims = argv[2];
         filename = argv[0];
     }else{
         printf("wrong input! Input filename, # data points, dimensions\n");
+        exit(0);
     }
 
     srand(time(NULL));
@@ -66,19 +66,21 @@ int main(int argc, char *argv[]){
 
     double** dataPoints = calloc(points, sizeof(double*)); //initialize memory for all data
     for(int i=0;i<points;i++){ //initialize memory for each datapoint n dimensins
-        dataPoints[i] = calloc(dims, sizeof(double));
+        dataPoints[i] = calloc(dims+2, sizeof(double));
     }
 
 
 
     for(int i=0;i<points;i++){
-        int Y = 0;
+        double Y = 0;
         for(int x=1;x<=dims;x++){  /// FORMAT IS y =mx +b-----  data[i][0] = y, data[i][1] = x1 ... data[i][dims + 1] = Bias
             dataPoints[i][x] = randomDouble(-10,10);   // random init dataPoints
             Y += dataPoints[i][x] * (trueWeights[x] + NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
         }
-        dataPoints[i][0] = Y;
+        
         dataPoints[i][dims + 1] = trueBias + NormalDSampler(1,0);
+        Y += dataPoints[i][dims + 1];
+        dataPoints[i][0] = Y;
 
 
     }
@@ -87,6 +89,8 @@ int main(int argc, char *argv[]){
     printf("Now saving data to file!\n")
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s",filename);
+    free(trueWeights);
+    
 
 }
 
