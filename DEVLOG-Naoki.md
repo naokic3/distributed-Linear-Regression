@@ -13,4 +13,5 @@ Completed Data Generation algorithm + writing to file. Currently debugging.
 ### 2024-01-08 - Finished debug (Data_Generate), started networking component
 Completed Data Generation debugging, started to write functions or copy from old lab for server and client handshake, networking setup.
 
-
+### 2026-01-09 - Working on Server and Client subserver_logic
+Continued work on server and client logic. Finished handshake part, researching method to transfer data across the socket quickly.
