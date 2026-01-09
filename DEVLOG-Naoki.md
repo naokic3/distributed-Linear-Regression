@@ -7,5 +7,10 @@ Naoki Conning
 ### 2024-01-06 - Started Project, Learning about how distributed computing works.
 Created potential files needed for project, and got to researching how I hope to distribute the compute for the regression.
 
-### 2024-01-03 - Worked on Data_Generate files
+### 2024-01-07 - Worked on Data_Generate files
 Completed Data Generation algorithm + writing to file. Currently debugging.
+
+### 2024-01-08 - Finished debug (Data_Generate), started networking component
+Completed Data Generation debugging, started to write functions or copy from old lab for server and client handshake, networking setup.
+
+
