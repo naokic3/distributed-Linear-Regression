@@ -77,12 +77,14 @@ int main(int argc, char *argv[]){
             dataPoints[i][x] = randomDouble(-10,10);   // random init dataPoints
             Y += dataPoints[i][x] * (trueWeights[x] + NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
         }
-        
-        dataPoints[i][dims + 1] = trueBias + NormalDSampler(1,0);
-        Y += dataPoints[i][dims + 1];
+        //for speed compute, place 1 for bias multiplier
+        dataPoints[i][dims + 1] = 1;
+
+        //add bias + noise
+        Y += trueBias + NormalDSampler(1,0);
         dataPoints[i][0] = Y;
 
-
+        
     }
 
     printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000)
