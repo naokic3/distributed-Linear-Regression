@@ -12,16 +12,25 @@ double equation(double* weights, double* data_row, int dims){
 }
 
 double loss(double* weights, double* data_row,int dims){
-    // MSE
     int diff = data_row[0] - equation(weights,data_row,dims); 
-    return diff * diff;
+    return diff;
 }
 
 
 
 
-void gradient(double* weights double** data, int dims){
-    //l
-    // gradient for params: partial derivative 
-    // gradient for bias: 
+void gradient(double* weights double** data, int dims,int points, int learningRate){
+    // gradient: partial derivative with respect to p_subn of parameter of 1/2m * (sum of all data points (yhat - y) ^ 2)
+    int loss = 0;
+    for(int i=0;i<points+1;i++) {
+        double* data_row = data[i];
+        loss += loss(weights,data_row,dims);
+    }
+
+    for(int i=0;i<dims+1;i++){
+        int grad = loss * data[i] / points;
+        
+        weights[i] -= grad * learningRate;
+    }
+
 }
