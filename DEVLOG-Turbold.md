@@ -17,3 +17,4 @@ Researched how to utilize ssh for the distributed computing.
 2. Open multiple terminals (30ish) to ssh into host account
 3. Make each machine their part of the regression via the client file
 4. When each machine is done kill the terminal.
+5. Server machine will be interacting with client machines via sockets to collect parameters to average out. 
