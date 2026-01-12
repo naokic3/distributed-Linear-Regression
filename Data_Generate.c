@@ -39,8 +39,8 @@ int main(int argc, char *argv[]){
     char* filename;
     int points,dims;
     if(argc == 4){
-        points = argv[1];
-        dims = argv[2];
+        points = atoi(argv[1]);
+        dims = atoi(argv[2]);
         filename = argv[0];
     }else{
         printf("wrong input! Input filename, # data points, dimensions\n");
