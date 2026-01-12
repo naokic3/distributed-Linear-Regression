@@ -60,8 +60,22 @@ void regress(double* weights double** data, int dims,int points, int learningRat
 
 void average(char* filename){
   char line[1000];
+  int count = 0;
+  double* weights = 0;
   FILE* file = fopen(filename,"r");
   if(file != NULL){
-
+    while(fgets(line,sizeof(line),file)){
+      for(i=0;i<dims;i++){
+        *weights = *line;
+        weights++;
+        line++;
+        count++;
+      }
+    }
+    printf("estimated function:")
+    for(i=0;i<dims;i++){
+      *weights = *weights / count;
+      printf("%d + ",*weights);
+    }
   }
 }
