@@ -1,7 +1,5 @@
 #include "networking.h"
 
-
-
 /*Create and bind a socket.
 * Place the socket in a listening state.
 * returns the socket descriptor
@@ -84,18 +82,16 @@ int client_tcp_handshake(char * server_address) {
 
   hints = calloc(1,sizeof(struct addrinfo));
   hints->ai_family = AF_INET;
-  hints->ai_socktype = SOCK_STREAM; //TCP socket
+  hints->ai_socktype = SOCK_STREAM;
 
 
   int a = getaddrinfo(server_address, "9845", hints, &results);
   if(a != 0){
     err(-1,"getaddrinfo error");
   }
-  int serverd;//store the socket descriptor here
-  //create the socket
+  int serverd;//socket descriptor here
   serverd = socket(results ->ai_family,results->ai_socktype, results->ai_protocol);
   err(serverd,"socket creation error client side");
-  //connect() to the server
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");
 
