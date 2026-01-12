@@ -2,7 +2,7 @@
 
 ## Group Members:
 
-Naoki Conning and Turbold Gerald
+Naoki Conning and Turbold Gereltod
 
 # Intentions:
 
@@ -16,11 +16,9 @@ A description as to how the project will be used (describe the user interface). 
 
 We will be using:
 - Allocating memory (data points)
-- processes (forking)
-- shared memory (communication across processes)
-- sockets (networking across computers)
-
-Until Turo responds to his messages, I am in charge of the project.
+- Processes (forking)
+- Shared Memory (communication across processes)
+- Sockets (networking across computers)
 
 # Intended pacing:
 
