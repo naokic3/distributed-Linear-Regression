@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include "Data_Generate.h"
 
 double equation(double* weights, double* data_row, int dims){
     // y = p1 * x1 + p2 * x2 ... pn * xn + b
@@ -40,8 +41,9 @@ double gradient(double* weights double** data, int dims,int points, int learning
 void regress(double* weights double** data, int dims,int points, int learningRate,char* filename){
   double grad = 0;
   while(gradient() > 0.1){
-    double = gradient(weights,data,dims,points,learningRate);
+    double = gradient(weights,data,dims,points,learningRate); //run grad descent
   }
+  //write into file
   int fd = open(filename,O_WRONLY|O_CREAT|O_TRUNC,0644);
   if(fd < 0){
       err();
@@ -50,16 +52,16 @@ void regress(double* weights double** data, int dims,int points, int learningRat
 
   for(int i=0;i<points;i++){
       int count =0;
-      count += sprintf(buffer + offset,"%f",data[i][0]);
-      for(int x=1;x<=dims+1;x++){
-          count += sprintf(buffer+count,"%f",data[i][x]);
-      }
-      count += sprintf(buffer +count,"\n");
-      write(fd, buffer, count);
+      count += sprintf(buffer + offset,"%f",weights[0]);
   }
+  write(fd, buffer, count);
   close(fd);
 }
 
-void average(){
+void average(char* filename){
+  char line[1000];
+  FILE* file = fopen(filename,"r");
+  if(file != NULL){
 
+  }
 }
