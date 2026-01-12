@@ -9,5 +9,11 @@ This document must be updated daily every time you finish a work session.
 ### 2026-01-07 - regression code
 Worked on regression code.
 
-### 2024-01-06 - Started Project, Learning about how distributed computing works.
+### 2026-01-09 - started Project, Learning about how distributed computing works.
 Researched how to utilize ssh for the distributed computing.
+
+### 2026-01-10 - brainstorm how to get multiple calculations running at once
+1. Open server and client on host machine.
+2. Open multiple terminals (30ish) to ssh into host account
+3. Make each machine their part of the regression via the client file
+4. When each machine is done kill the terminal.
