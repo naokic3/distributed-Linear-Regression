@@ -15,3 +15,9 @@ Completed Data Generation debugging, started to write functions or copy from old
 
 ### 2026-01-09 - Working on Server and Client subserver_logic
 Continued work on server and client logic. Finished handshake part, researching method to transfer data across the socket quickly.
+
+### 2026-01-10 - Started working on algorithm
+Wrote loss, equation, started gradient function.
+
+### 2026-01-11 - Continued work on gradient functions
+Continued work on gradient functions. Got algorithm working. 
