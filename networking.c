@@ -5,13 +5,9 @@
 * returns the socket descriptor
 */
 int server_setup() {
-  //setup structs for getaddrinfo
-
-  //create the socket
   int clientd;//store the socket descriptor here
 
   //this code should get around the address in use error
-
 
   //bind the socket to address and port
   struct addrinfo * hints, * results;//results is allocated in getaddrinfo
@@ -39,9 +35,6 @@ int server_setup() {
   err(binded, "bind err");
   int listening = listen(clientd,10);
   err(listening,"listen error");
-
-
-
 
   //set socket to listen state
 
