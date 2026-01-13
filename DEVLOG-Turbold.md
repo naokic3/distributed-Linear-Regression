@@ -18,3 +18,4 @@ Researched how to utilize ssh for the distributed computing.
 3. Make each machine their part of the regression via the client file
 4. When each machine is done kill the terminal.
 5. Server machine will be interacting with client machines via sockets to collect parameters to average out. 
+made base server.c and client.c files and fixed all headers/structure.

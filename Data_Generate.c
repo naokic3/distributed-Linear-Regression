@@ -1,16 +1,7 @@
 // generates the random sample of data with a specified y = mx_1 + mx_2 ...mx_n + b equation, then writes it into a file.
 
-
 //WRITE ERROR FUNCTIOn---
-#include <fcntl.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <time.h>
-#include <string.h>
-
 #include "Data_Generate.h"
-#include <math.h>
 
 void err(){
     printf("Error: %s\n", strerror(errno));
@@ -29,7 +20,7 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
         while(u ==0.0){ // no errs
             u = (double) rand() / RAND_MAX;
         }
-        double num = sqrt(-2.0 * log(u)) * cos(2.0 * pi * v);
+        double num = sqrt(-2.0 * log(u)) * cos(2.0 * PI * v);
         return mean + (num * std);
 
 }

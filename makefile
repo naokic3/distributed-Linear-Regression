@@ -1,6 +1,13 @@
-compile: server.o
-	gcc server.o -o server
-run: compile
-	./server
-server.o: server.c
-	gcc -c server.c
+all: server client
+
+server: server.o networking.o algorithm.o
+	gcc -o server server.o networking.o algorithm.o -lm
+
+client: client.o networking.o algorithm.o
+	gcc -o client client.o networking.o algorithm.o -lm
+
+%.o: %.c project_headers.h
+	gcc -c $<
+
+clean:
+	rm -f *.o server client
