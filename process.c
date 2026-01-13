@@ -5,50 +5,71 @@
 #include <time.h>
 #include <math.h>
 #include <string.h>
+#include "Data_Generate.h"
 #define NUM_PROCESSES 8
 
 int main(int argc, char *argv[]){
-    // call data generate. KNow where data is.
+    // call data generate.
+    int num_points = 1000; 
+    int dims = 5; 
+    double** data = NULL; // Placeholder
 
     int pipes[NUM_PROCESSES][2];
-
     for(int i=0;i<NUM_PROCESSES;i++){
-      write(pipes[i][1],&num_points,sizeof(int)); //write number of points
-      write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
-      write(pipes[i][1], data, num_points * (dims+1) * sizeof(double));
+        if(pipe(pipes[i]) == -1){
+            err();
+        }
     }
+    double** data_ptr = data;
+    int piece = num_points / NUM_PROCESSES;
+    for(int i=0;i<NUM_PROCESSES;i++){
+        write(pipes[i][1],&piece,sizeof(int)); //write number of points
+        write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
 
-    if(pipe(pipes[i]) == -1){
-        err();
+        for(int x=0; x<(piece); x++){
+            write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+2));
+        }
+        data_ptr += (piece); //move pointer forward
     }
-    int piece = points / NUM_PROCESSES;
+    
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
 
         if(pid == 0){
             //child
-            close(pipes[x][0]); //close reading for child
+            close(pipes[x][0]); //close write for child
             //read data from pipes.
-            int num_points,dims;
-            read(pipes[i][0], &num_points, sizeof(int) ); //read num points
-            read(pipes[i][0], &dims, sizeof(int) ); // read num dims
+            int num_pointsR,dimsR;
+            read(pipes[x][1], &num_pointsR, sizeof(int) ); //read num points
+            read(pipes[x][1], &dimsR, sizeof(int) ); // read num dims
 
-            double** data = calloc(num_points,sizeof(double));
-            read(pipes[i][0],data[i],sizeof(double) * (dims +1) * num_points); //read data!!
+            double** dataR = calloc(num_pointsR,sizeof(double*));
+            for(int i=0;i<num_pointsR;i++){
+                dataR[i] = calloc(dimsR +2,sizeof(double));
+                read(pipes[x][1],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
+            }
 
-            trainWorker(x,data,num_points,dims,pipes[x][1]);
+            trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
             return 0;
         } else{
             //parent
             close(pipes[x][1]);
         }
     }
+
+
+    ////WAIT FOR CHILDREN TO FINSIH THEN
+    for(int x=0; x<NUM_PROCESSES; x++){
+        wait(NULL);
+    }
+    
     //adding up the weights for all processes
     double* weights_final = calloc(dims+1,sizeof(double));
     for(int i=0;i<NUM_PROCESSES;i++){
         double* weights = calloc(dims+1,sizeof(double));
-        read(pipes[i][0], weights,sizeof(double)*dims+1);
-        for(int x=0;x<(dims+1);x++{
+
+        read(pipes[i][0], weights,sizeof(double)*(dims+1));
+        for(int x=0;x<(dims+1);x++){
             weights_final[x] += weights[x];
         }
     }
@@ -56,16 +77,19 @@ int main(int argc, char *argv[]){
     for(int i=0;i<(dims+1);i++){
         weights_final[i] = weights_final[i] / NUM_PROCESSES;
     }
-    for(int i=0;i<points;i++) free(data[i]);
+
+    for(int i=0;i<num_points;i++) free(data[i]);
     free(data);
+
     return 0;
 }
 
-void trainWorker(int id,double** data, int num_points, int dims){
+
+void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
     double* weights = calloc(dims + 1,sizeof(double));
     weights = regress(weights,data,dims,num_points, 0.01);
     printf("[Worker %d]done!!!!!. weights are being sent", id);
-    write(pipe_fd, weights, sizeof(double) * (dims + 1));
+    write(pipefd, weights, sizeof(double) * (dims + 1));
     free(weights);
     exit(0);
 }
