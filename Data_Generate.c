@@ -41,7 +41,7 @@ int main(int argc, char *argv[]){
     if(argc == 4){
         points = atoi(argv[1]);
         dims = atoi(argv[2]);
-        filename = argv[0];
+        filename = argv[3];
     }else{
         printf("wrong input! Input filename, # data points, dimensions\n");
         exit(0);
@@ -87,8 +87,8 @@ int main(int argc, char *argv[]){
 
     }
 
-    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000)
-    printf("Now saving data to file!\n")
+    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000);
+    printf("Now saving data to file!\n");
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s",filename);
     free(trueWeights);
@@ -111,9 +111,9 @@ void saveData(char* filename, int points, int dims, double** data){//write data 
 
     for(int i=0;i<points;i++){
         int count =0;
-        count += sprintf(buffer + offset,"%f",data[i][0]);
+        count += sprintf(buffer + count,"%f ",data[i][0]);
         for(int x=1;x<=dims+1;x++){
-            count += sprintf(buffer+count,"%f",data[i][x]);
+            count += sprintf(buffer+count,"%f ",data[i][x]);
         }
         count += sprintf(buffer +count,"\n");
         write(fd, buffer, count);
