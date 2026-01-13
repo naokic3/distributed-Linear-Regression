@@ -1,7 +1,16 @@
 // generates the random sample of data with a specified y = mx_1 + mx_2 ...mx_n + b equation, then writes it into a file.
 
+
 //WRITE ERROR FUNCTIOn---
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <time.h>
+#include <string.h>
+
 #include "Data_Generate.h"
+#include <math.h>
 
 void err(){
     printf("Error: %s\n", strerror(errno));
@@ -13,16 +22,14 @@ double randomDouble(double min, double max){
     return (double) rand() / RAND_MAX * (max - min) + min;
 }
 
-
-
 double NormalDSampler(int std, int mean){ //generates a random number based on a mean and std from the normal distribution
 
         double u = (double)rand() / RAND_MAX;
         double v = (double)rand() / RAND_MAX;
-        while(u ==0.0){ // no errs
+        while(u ==0.0){ // no errs (divide by 0)
             u = (double) rand() / RAND_MAX;
         }
-        double num = sqrt(-2.0 * log(u)) * cos(2.0 * PI * v);
+        double num = sqrt(-2.0 * log(u)) * cos(2.0 * pi * v);
         return mean + (num * std);
 
 }
@@ -34,9 +41,9 @@ int main(int argc, char *argv[]){
     if(argc == 4){
         points = atoi(argv[1]);
         dims = atoi(argv[2]);
-        filename = argv[3];
+        filename = argv[0];
     }else{
-        printf("wrong input! # data points, dimensions,Input filename\n");
+        printf("wrong input! Input filename, # data points, dimensions\n");
         exit(0);
     }
 
@@ -47,16 +54,15 @@ int main(int argc, char *argv[]){
     //randomly get true weights and bias
     double* trueWeights = calloc(dims+1, sizeof(double)); //will have same format as dataPoints array: first entry is empty, weights * dims
     double trueBias = randomDouble(-100,100);
-    printf("True equation:\n");
     for(int i=1;i<=dims;i++){
         trueWeights[i] = randomDouble(-10,10);
-        if(i == dims){
-            printf(" %f\n\n",trueBias);
-            break;
-        }
+    }
+    printf("True equation:\n");
+    for(int i=1;i<dims;i++){
         printf("%f * x(%d) + ",trueWeights[i],i+1);
     }
-    
+    printf(" %f\n\n",trueBias);
+
 
     double** dataPoints = calloc(points, sizeof(double*)); //initialize memory for all data
     for(int i=0;i<points;i++){ //initialize memory for each datapoint n dimensins
@@ -78,11 +84,11 @@ int main(int argc, char *argv[]){
         Y += trueBias + NormalDSampler(1,0);
         dataPoints[i][0] = Y;
 
-        
+
     }
 
-    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000);
-    printf("Now saving data to file!\n");
+    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000)
+    printf("Now saving data to file!\n")
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s",filename);
     free(trueWeights);
@@ -105,9 +111,9 @@ void saveData(char* filename, int points, int dims, double** data){//write data 
 
     for(int i=0;i<points;i++){
         int count =0;
-        count += sprintf(buffer + count,"%f",data[i][0]);
+        count += sprintf(buffer + offset,"%f",data[i][0]);
         for(int x=1;x<=dims+1;x++){
-            count += sprintf(buffer+count,",%f",data[i][x]);
+            count += sprintf(buffer+count,"%f",data[i][x]);
         }
         count += sprintf(buffer +count,"\n");
         write(fd, buffer, count);

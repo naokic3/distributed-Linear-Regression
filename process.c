@@ -23,17 +23,16 @@ int main(int argc, char *argv[]){
 
         if(pid == 0){
             //child
-            int start = x * piece;
-            int end = (x+1) * piece;
             close(pipes[x][0]); //close reading for child
             //read data from pipes.
             int num_points,dims;
             read(pipes[i][0], &num_points, sizeof(int) );
-
-            double** weights = calloc(num_points,sizeof(double));
-
-            read(pipes[i][0], )
-            trainWorker(x,data,start,end,dims,pipes[x][1]);
+            read(pipes[i][0], &dims, sizeof(int) );
+            double** data = calloc(num_points,sizeof(double));
+            for(int i=0;i<points;i++){
+              read(pipes[i][0],data[i],sizeof(double) * (dims +1));
+            }
+            trainWorker(x,data,num_points,dims,pipes[x][1]);
             return 0;
         } else{
             //parent
@@ -48,7 +47,6 @@ int main(int argc, char *argv[]){
         for(int x=0;x<(dims+1);x++{
             weights_final[x] += weights[x];
         }
-
     }
     //final averaging of the weighst for this computer
     for(int i=0;i<(dims+1);i++){
@@ -59,9 +57,9 @@ int main(int argc, char *argv[]){
     return 0;
 }
 
-void trainWorker(int id,double** data, int start_row, int end_row, int dims){
+void trainWorker(int id,double** data, int num_points, int dims){
     double* weights = calloc(dims + 1,sizeof(double));
-    weights = regress(weights,data,dims,end_row -start_row, 0.01);
+    weights = regress(weights,data,dims,num_points, 0.01);
     printf("[Worker %d]done!!!!!. weights are being sent", id);
     write(pipe_fd, weights, sizeof(double) * (dims + 1));
     free(weights);
