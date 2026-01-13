@@ -9,9 +9,13 @@
 
 int main(int argc, char *argv[]){
     // call data generate. KNow where data is.
+
     int pipes[NUM_PROCESSES][2];
+
     for(int i=0;i<NUM_PROCESSES;i++){
-      write(pipes[i][1], );
+      write(pipes[i][1],&num_points,sizeof(int)); //write number of points
+      write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
+      write(pipes[i][1], data, num_points * (dims+1) * sizeof(double));
     }
 
     if(pipe(pipes[i]) == -1){
@@ -26,12 +30,12 @@ int main(int argc, char *argv[]){
             close(pipes[x][0]); //close reading for child
             //read data from pipes.
             int num_points,dims;
-            read(pipes[i][0], &num_points, sizeof(int) );
-            read(pipes[i][0], &dims, sizeof(int) );
+            read(pipes[i][0], &num_points, sizeof(int) ); //read num points
+            read(pipes[i][0], &dims, sizeof(int) ); // read num dims
+
             double** data = calloc(num_points,sizeof(double));
-            for(int i=0;i<points;i++){
-              read(pipes[i][0],data[i],sizeof(double) * (dims +1));
-            }
+            read(pipes[i][0],data[i],sizeof(double) * (dims +1) * num_points); //read data!!
+
             trainWorker(x,data,num_points,dims,pipes[x][1]);
             return 0;
         } else{
