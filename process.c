@@ -8,8 +8,11 @@
 #define NUM_PROCESSES 8
 
 int main(int argc, char *argv[]){
-    // call data generate. KNow where data is. 
+    // call data generate. KNow where data is.
     int pipes[NUM_PROCESSES][2];
+    for(int i=0;i<NUM_PROCESSES;i++){
+      write(pipes[i][1], );
+    }
 
     if(pipe(pipes[i]) == -1){
         err();
@@ -23,6 +26,13 @@ int main(int argc, char *argv[]){
             int start = x * piece;
             int end = (x+1) * piece;
             close(pipes[x][0]); //close reading for child
+            //read data from pipes.
+            int num_points,dims;
+            read(pipes[i][0], &num_points, sizeof(int) );
+
+            double** weights = calloc(num_points,sizeof(double));
+
+            read(pipes[i][0], )
             trainWorker(x,data,start,end,dims,pipes[x][1]);
             return 0;
         } else{
@@ -50,8 +60,6 @@ int main(int argc, char *argv[]){
 }
 
 void trainWorker(int id,double** data, int start_row, int end_row, int dims){
-    data += start_row;
-
     double* weights = calloc(dims + 1,sizeof(double));
     weights = regress(weights,data,dims,end_row -start_row, 0.01);
     printf("[Worker %d]done!!!!!. weights are being sent", id);
