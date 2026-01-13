@@ -31,12 +31,29 @@ int main(int argc, char *argv[]){
             }
         }
     }
+    //adding up the weights for all processes
+    double* weights_final = calloc(dims+1,sizeof(double));
+    for(int i=0;i<NUM_PROCESSES;i++){
+        double* weights = calloc(dims+1,sizeof(double));
+        read(pipes[i][0], weights,sizeof(double)*dims+1);
+        for(int x=0;x<(dims+1);x++{
+            weights_final[x] += weights[x];
+        }
+
+    }
+    //final averaging of the weighst for this computer
+    for(int i=0;i<(dims+1);i++){
+        weights_final = weights_final/NUM_PROCESSES;
+    }
+    for(int i=0;i<points;i++) free(data[i]);
+    free(data);
+    return 0;
 }
 
 void trainWorker(int id,double** data, int start_row, int end_row, int dims){
     data += start_row;
 
-    double* weights = calloc(dims,sizeof(double));
+    double* weights = calloc(dims + 1,sizeof(double));
     weights = regress(weights,data,dims,end_row -start_row, 0.01);
     printf("[Worker %d]done!!!!!. weights are being sent", id);
     write(pipe_fd, weights, sizeof(double) * (dims + 1));
