@@ -1,6 +1,3 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
 #include "Data_Generate.h"
 
 double equation(double* weights, double* data_row, int dims){
@@ -16,7 +13,7 @@ double loss(double* weights, double* data_row,int dims){
     return equation(weights,data_row,dims) - data_row[0];
 }
 
-double gradient(double* weights double** data, int dims,int points, int learningRate){
+double gradient(double* weights, double** data, int dims,int points, int learningRate){
     // gradient: partial derivative with respect to p_subn of parameter of 1/2m * (sum of all data points (yhat - y) ^ 2)
     double* grad = calloc(dims + 1,sizeof(double));//
     int loss = 0;
