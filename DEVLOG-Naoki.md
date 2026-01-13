@@ -21,3 +21,6 @@ Wrote loss, equation, started gradient function.
 
 ### 2026-01-11 - Continued work on gradient functions
 Continued work on gradient functions. Got algorithm working. 
+
+### 2026-01-12 - Working on distributing to processes within the computer
+Started work on communication between pipes, parallel processing.

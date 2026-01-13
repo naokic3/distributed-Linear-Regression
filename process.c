@@ -10,25 +10,24 @@
 int main(int argc, char *argv[]){
     // call data generate. KNow where data is. 
     int pipes[NUM_PROCESSES][2];
-    for(int i=0;i<NUM_PROCESSES;i++){
-        if(pipe(pipes[i]) == -1){
-            err();
-        }
-        int piece = points / NUM_PROCESSES;
-        for(int i=0;i<NUM_PROCESSES;i++){
-            int pid = fork();
 
-            if(pid == 0){
-                //child
-                int start = i * piece;
-                int end = (i+1) * piece;
-                close(pipes[i][0]); //close reading for child
-                trainWorker(i,data,start,end,dims,pipes[i][1]);
-                return 0;
-            } else{
-                //parent
-                close(pipes[i][1]);
-            }
+    if(pipe(pipes[i]) == -1){
+        err();
+    }
+    int piece = points / NUM_PROCESSES;
+    for(int x=0;x<NUM_PROCESSES;x++){
+        int pid = fork();
+
+        if(pid == 0){
+            //child
+            int start = x * piece;
+            int end = (x+1) * piece;
+            close(pipes[x][0]); //close reading for child
+            trainWorker(x,data,start,end,dims,pipes[x][1]);
+            return 0;
+        } else{
+            //parent
+            close(pipes[x][1]);
         }
     }
     //adding up the weights for all processes
@@ -43,7 +42,7 @@ int main(int argc, char *argv[]){
     }
     //final averaging of the weighst for this computer
     for(int i=0;i<(dims+1);i++){
-        weights_final = weights_final/NUM_PROCESSES;
+        weights_final[i] = weights_final[i] / NUM_PROCESSES;
     }
     for(int i=0;i<points;i++) free(data[i]);
     free(data);
