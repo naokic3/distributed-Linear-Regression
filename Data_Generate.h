@@ -35,6 +35,11 @@ void saveData(char* filename, int points, int dims, double** data);
 double equation(double* weights, double* data_row, int dims);
 double loss(double* weights, double* data_row, int dims);
 double gradient(double* weights, double** data, int dims, int points, int learningRate);
-void regress(double* weights, double** data, int dims, int points, int learningRate, char* filename);
-void average(char* filename);
+double* regress(double* weights, double** data, int dims, int points, int learningRate);
+void average(char* filename, int dims);
+
+//process.c
+void trainWorker(int id, double** data, int points, int dims, int pipefd);
+
+
 #endif

@@ -12,7 +12,7 @@
 #include "Data_Generate.h"
 #include <math.h>
 
-void err(){
+void err_dg(){
     printf("Error: %s\n", strerror(errno));
     exit(0);
 }
@@ -87,10 +87,10 @@ int main(int argc, char *argv[]){
 
     }
 
-    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000);
+    printf("Data Generation has completed. Data is approx %lf MegaBytes large!\n", (double)points * (dims+2) * sizeof(double) / 1000000.0);
     printf("Now saving data to file!\n");
     saveData(filename, points,dims,dataPoints);
-    printf("data has been saved to %s",filename);
+    printf("data has been saved to %s\n",filename);
     free(trueWeights);
     for(int i=0;i<points;i++){
         free(dataPoints[i]);
@@ -105,10 +105,11 @@ int main(int argc, char *argv[]){
 void saveData(char* filename, int points, int dims, double** data){//write data into a file!
     int fd = open(filename,O_WRONLY|O_CREAT|O_TRUNC,0644);
     if(fd < 0){
-        err();
+        err_dg();
     }
     char buffer[50000];
-
+    int count = sprintf(buffer, "%d %d\n", points, dims);
+    write(fd, buffer, count);
     for(int i=0;i<points;i++){
         int count =0;
         count += sprintf(buffer + count,"%f ",data[i][0]);

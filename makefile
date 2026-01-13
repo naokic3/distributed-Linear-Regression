@@ -1,4 +1,5 @@
 all: server client
+FLAGS = -Wall
 
 server: server.o networking.o algorithm.o
 	gcc -o server server.o networking.o algorithm.o -lm
@@ -9,5 +10,10 @@ client: client.o networking.o algorithm.o
 %.o: %.c project_headers.h
 	gcc -c $<
 
+data: Data_Generate.c algorithm.c
+	gcc $(FLAGS) Data_Generate.c algorithm.c -o generated -lm
+
+process: process.c algorithm.c
+	gcc $(FLAGS) process.c algorithm.c -o process -lm
 clean:
-	rm -f *.o server client
+	rm -f *.o server client 
