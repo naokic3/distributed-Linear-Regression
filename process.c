@@ -9,38 +9,52 @@
 
 int main(int argc, char *argv[]){
     // call data generate. KNow where data is.
-
+    int num_points = 1000; // Placeholder
+    int dims = 5; // Placeholder
+    double** data = NULL; // Placeholder - load actual data
     int pipes[NUM_PROCESSES][2];
+    for(int i=0;i<NUM_PROCESSES;i++){
+        if(pipe(pipes[i]) == -1){
+            err();
+        }
+    }
 
     for(int i=0;i<NUM_PROCESSES;i++){
       write(pipes[i][1],&num_points,sizeof(int)); //write number of points
       write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
-      write(pipes[i][1], data, num_points * (dims+1) * sizeof(double));
+      write(pipes[i][1], data, (num_points/8) * (dims+1) * sizeof(double));
+      data += (num_points/8); //move pointer forward
     }
 
-    if(pipe(pipes[i]) == -1){
-        err();
-    }
-    int piece = points / NUM_PROCESSES;
+    
+
+
+    int piece = num_points / NUM_PROCESSES;
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
 
         if(pid == 0){
             //child
-            close(pipes[x][0]); //close reading for child
+            close(pipes[x][1]); //close reading for child
             //read data from pipes.
-            int num_points,dims;
-            read(pipes[i][0], &num_points, sizeof(int) ); //read num points
-            read(pipes[i][0], &dims, sizeof(int) ); // read num dims
+            int num_pointsR,dimsR;
+            read(pipes[x][0], &num_pointsR, sizeof(int) ); //read num points
+            read(pipes[x][0], &dimsR, sizeof(int) ); // read num dims
 
-            double** data = calloc(num_points,sizeof(double));
-            read(pipes[i][0],data[i],sizeof(double) * (dims +1) * num_points); //read data!!
+            double** dataR = calloc(num_pointsR,sizeof(double));
+            for(int i=0;i<num_pointsR;i++){
+                dataR[i] = calloc(dimsR +1,sizeof(double));
+                read(pipes[x][0],dataR[i],sizeof(double) * (dimsR +1));      //read data!!
+            }
 
-            trainWorker(x,data,num_points,dims,pipes[x][1]);
+            trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
             return 0;
         } else{
             //parent
-            close(pipes[x][1]);
+            close(pipes[x][0]);
+
+
+
         }
     }
     //adding up the weights for all processes
