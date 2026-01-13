@@ -5,6 +5,7 @@
 #include <time.h>
 #include <math.h>
 #include <string.h>
+#include "Data_Generate.h"
 #define NUM_PROCESSES 8
 
 int main(int argc, char *argv[]){
@@ -26,7 +27,7 @@ int main(int argc, char *argv[]){
         write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
 
         for(int x=0; x<(piece); x++){
-            write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+1));
+            write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+2));
         }
         data_ptr += (piece); //move pointer forward
     }
@@ -36,23 +37,23 @@ int main(int argc, char *argv[]){
 
         if(pid == 0){
             //child
-            close(pipes[x][1]); //close write for child
+            close(pipes[x][0]); //close write for child
             //read data from pipes.
             int num_pointsR,dimsR;
-            read(pipes[x][0], &num_pointsR, sizeof(int) ); //read num points
-            read(pipes[x][0], &dimsR, sizeof(int) ); // read num dims
+            read(pipes[x][1], &num_pointsR, sizeof(int) ); //read num points
+            read(pipes[x][1], &dimsR, sizeof(int) ); // read num dims
 
-            double** dataR = calloc(num_pointsR,sizeof(double));
+            double** dataR = calloc(num_pointsR,sizeof(double*));
             for(int i=0;i<num_pointsR;i++){
-                dataR[i] = calloc(dimsR +1,sizeof(double));
-                read(pipes[x][0],dataR[i],sizeof(double) * (dimsR +1));      //read data!!
+                dataR[i] = calloc(dimsR +2,sizeof(double));
+                read(pipes[x][1],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
             }
 
             trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
             return 0;
         } else{
             //parent
-            close(pipes[x][0]);
+            close(pipes[x][1]);
         }
     }
 
@@ -82,7 +83,7 @@ int main(int argc, char *argv[]){
 
     return 0;
 }
-}
+
 
 void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
     double* weights = calloc(dims + 1,sizeof(double));
