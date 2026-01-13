@@ -34,7 +34,7 @@ double gradient(double* weights, double** data, int dims,int points, int learnin
     return gradavg;
 }
 
-double* regress(double* weights, double** data, int dims,int points, int learningRate,char* filename){
+double* regress(double* weights, double** data, int dims,int points, int learningRate){
   double grad = gradient(weights,data,dims,points,learningRate); //initial grad
   while(grad > 0.1){
     grad = gradient(weights,data,dims,points,learningRate); //run grad descent
@@ -54,7 +54,7 @@ void average(char* filename,int dims){
         count++;
       }
     }
-    printf("estimated function:")
+    printf("estimated function:");
     for(int i=0;i<dims;i++){
       *weights = *weights / count;
       printf("%f + ",*weights);

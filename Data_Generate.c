@@ -29,7 +29,7 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
         while(u ==0.0){ // no errs (divide by 0)
             u = (double) rand() / RAND_MAX;
         }
-        double num = sqrt(-2.0 * log(u)) * cos(2.0 * pi * v);
+        double num = sqrt(-2.0 * log(u)) * cos(2.0 * PI * v);
         return mean + (num * std);
 
 }
