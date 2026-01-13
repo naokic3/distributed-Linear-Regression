@@ -19,7 +19,18 @@ int main(int argc, char *argv[]){
             err();
         }
     }
+    double** data_ptr = data;
     int piece = num_points / NUM_PROCESSES;
+    for(int i=0;i<NUM_PROCESSES;i++){
+        write(pipes[i][1],&piece,sizeof(int)); //write number of points
+        write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
+
+        for(int x=0; x<(piece); x++){
+            write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+1));
+        }
+        data_ptr += (piece); //move pointer forward
+    }
+    
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
 
@@ -42,16 +53,14 @@ int main(int argc, char *argv[]){
         } else{
             //parent
             close(pipes[x][0]);
-            for(int i=0;i<NUM_PROCESSES;i++){
-            write(pipes[i][1],&num_points,sizeof(int)); //write number of points
-            write(pipes[i][1],&dims,sizeof(int)); //write number of dimensions
-            write(pipes[i][1], data, (num_points/8) * (dims+1) * sizeof(double));
-            data += (num_points/8); //move pointer forward
-            }
-    }
-        for(int x=0; x<NUM_PROCESSES; x++){
-        wait(NULL);
         }
+    }
+
+
+    ////WAIT FOR CHILDREN TO FINSIH THEN
+    for(int x=0; x<NUM_PROCESSES; x++){
+        wait(NULL);
+    }
     
     //adding up the weights for all processes
     double* weights_final = calloc(dims+1,sizeof(double));
