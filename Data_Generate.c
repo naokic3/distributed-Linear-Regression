@@ -22,6 +22,8 @@ double randomDouble(double min, double max){
     return (double) rand() / RAND_MAX * (max - min) + min;
 }
 
+
+
 double NormalDSampler(int std, int mean){ //generates a random number based on a mean and std from the normal distribution
 
         double u = (double)rand() / RAND_MAX;
@@ -41,9 +43,9 @@ int main(int argc, char *argv[]){
     if(argc == 4){
         points = atoi(argv[1]);
         dims = atoi(argv[2]);
-        filename = argv[0];
+        filename = argv[3];
     }else{
-        printf("wrong input! Input filename, # data points, dimensions\n");
+        printf("wrong input! # data points, dimensions,Input filename\n");
         exit(0);
     }
 
@@ -54,15 +56,16 @@ int main(int argc, char *argv[]){
     //randomly get true weights and bias
     double* trueWeights = calloc(dims+1, sizeof(double)); //will have same format as dataPoints array: first entry is empty, weights * dims
     double trueBias = randomDouble(-100,100);
+    printf("True equation:\n");
     for(int i=1;i<=dims;i++){
         trueWeights[i] = randomDouble(-10,10);
-    }
-    printf("True equation:\n");
-    for(int i=1;i<dims;i++){
+        if(i == dims){
+            printf(" %f\n\n",trueBias);
+            break;
+        }
         printf("%f * x(%d) + ",trueWeights[i],i+1);
     }
-    printf(" %f\n\n",trueBias);
-
+    
 
     double** dataPoints = calloc(points, sizeof(double*)); //initialize memory for all data
     for(int i=0;i<points;i++){ //initialize memory for each datapoint n dimensins
@@ -87,8 +90,8 @@ int main(int argc, char *argv[]){
         
     }
 
-    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000)
-    printf("Now saving data to file!\n")
+    printf("Data Generation has completed. Data is approx %lf KiloBytes large!\n", (long)points * sizeof(double) / 1000);
+    printf("Now saving data to file!\n");
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s",filename);
     free(trueWeights);
@@ -111,9 +114,9 @@ void saveData(char* filename, int points, int dims, double** data){//write data 
 
     for(int i=0;i<points;i++){
         int count =0;
-        count += sprintf(buffer + offset,"%f",data[i][0]);
+        count += sprintf(buffer + count,"%f",data[i][0]);
         for(int x=1;x<=dims+1;x++){
-            count += sprintf(buffer+count,"%f",data[i][x]);
+            count += sprintf(buffer+count,",%f",data[i][x]);
         }
         count += sprintf(buffer +count,"\n");
         write(fd, buffer, count);
