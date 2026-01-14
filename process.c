@@ -6,7 +6,11 @@
 #include <math.h>
 #include <string.h>
 #include "Data_Generate.h"
-#define NUM_PROCESSES 8
+#define NUM_PROCESSES 1
+
+/// 1 is WRITE END, 0 is READ END
+
+
 
 void err_dg(){
     printf("Error: %s\n", strerror(errno));
@@ -58,9 +62,6 @@ int main(int argc, char *argv[]){
         data_ptr += (piece); //move pointer forward
     }
     printf("sent data to workers!! each piece is %d\n\n\n", piece);
-    
-
-
 
 
 
@@ -74,25 +75,28 @@ int main(int argc, char *argv[]){
             int num_pointsR,dimsR;
             read(pipes[x][0], &num_pointsR, sizeof(int) ); //read num points
             read(pipes[x][0], &dimsR, sizeof(int) ); // read num dims
+            
             double** dataR = calloc(num_pointsR,sizeof(double*));
             for(int i=0;i<num_pointsR;i++){
                 dataR[i] = calloc(dimsR +2,sizeof(double));
                 read(pipes[x][0],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
             }
-            printf("Worker %d received num_points: %d, dims: %d\n", x, num_pointsR, dimsR);
+            //close(pipes[x][0]); // DONE READING
+
+            //printf("Worker %d received num_points: %d, dims: %d\n", x, num_pointsR, dimsR);
             trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
-            return 0;
-        } else{
-            //parent
-            close(pipes[x][1]);
+            //close(pipes[x][1]);
+            exit(0);
+        }else{
+
         }
     }
 
 
     ////WAIT FOR CHILDREN TO FINSIH THEN
-    for(int i=1;i<NUM_PROCESSES+1;i++){
+    for(int i=0;i<NUM_PROCESSES;i++){
         wait(NULL);
-        printf("Worker %d has finished PARENT SIDE\n", i);
+        //printf("Worker %d has finished PARENT SIDE\n", i);
     }
 
     printf("All workers have finished training!! Now collecting weights\n");
@@ -124,8 +128,11 @@ int main(int argc, char *argv[]){
 
 
 void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
+    printf("Worker %d starting training\n", id);
     double* weights = calloc(dims + 1,sizeof(double));
+
     weights = regress(weights,data,dims,num_points, 0.01);
+    printf("Worker %d STEP2\n", id);
     write(pipefd, weights, sizeof(double) * (dims + 1));
     printf("Worker %d sent weights and exiting\n", id);
     free(weights);
