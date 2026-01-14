@@ -49,7 +49,7 @@ double* regress(double* weights, double** data, int dims,int points, double lear
   double grad = gradient(weights,data,dims,points,learningRate); //initial grad
   if(grad < 0) grad = -grad;
   int iter = 0;
-  while(grad > 1 && iter < 10000){
+  while(grad > 0.2){
     grad = gradient(weights,data,dims,points,learningRate); //run grad descent
     //debugging steps
     //printf("Iteration %d: Gradient Magnitude: %f\n", iter, grad);

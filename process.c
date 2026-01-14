@@ -84,12 +84,12 @@ int main(int argc, char *argv[]){
             //CHILD PROCESS
             int start = x * piece;
             int pointsC = piece;
-            double** my_data = calloc(pointsC, sizeof(double*));
+            double** dataC = calloc(pointsC, sizeof(double*));
             for(int i=0; i<pointsC; i++){
                 // Point directly to shared memory (no copying!)
-                my_data[i] = &shared[(start + i) * rowSize];
+                dataC[i] = &shared[(start + i) * rowSize];
             }
-            trainWorker(x,my_data,pointsC,dims,RESULTpipes[x][1]);
+            trainWorker(x,dataC,pointsC,dims,RESULTpipes[x][1]);
             //close(pipes[x][1]);
             exit(0);
         }
