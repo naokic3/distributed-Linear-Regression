@@ -63,22 +63,3 @@ double* regress(double* weights, double** data, int dims,int points, double lear
   return weights;
 }
 
-void average(char* filename,int dims){
-  char line[1000];
-  int count = 0;
-  double* weights = 0;
-  FILE* file = fopen(filename,"r");
-  if(file != NULL){
-    while(fgets(line,sizeof(line),file)){
-      for(int i=0;i<dims;i++){
-        sscanf(line,"%lf",&weights[i]);
-        count++;
-      }
-    }
-    printf("estimated function:");
-    for(int i=0;i<dims;i++){
-      *weights = *weights / count;
-      printf("%f + ",*weights);
-    }
-  }
-}
