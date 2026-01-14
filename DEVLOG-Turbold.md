@@ -19,3 +19,10 @@ Researched how to utilize ssh for the distributed computing.
 4. When each machine is done kill the terminal.
 5. Server machine will be interacting with client machines via sockets to collect parameters to average out. 
 made base server.c and client.c files and fixed all headers/structure.
+
+### 2026-01-14 - get code ssh with execlp and setup make commands for client file
+- made changes to how we execlp to access clients with the correct ip addresses.
+- set up commands in makefile to allow client files to run a command:
+  - clients will need to: fork, exec, exit, parent should wait and then
+  - return dimensions from data.txt.
+

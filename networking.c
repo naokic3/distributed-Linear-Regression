@@ -51,17 +51,17 @@ int server_setup() {
  *blocks until connection is made.
  */
 int server_tcp_handshake(int listen_socket){
-    int client_socket;
-    struct sockaddr_storage client_address;
-    socklen_t socketsize;
+  int client_socket;
+  struct sockaddr_storage client_address;
+  socklen_t socketsize;
 
-    socketsize = sizeof(client_address);
+  socketsize = sizeof(client_address);
 
-    client_socket = accept(listen_socket, (struct sockaddr *) &client_address,&socketsize);
-    err(client_socket,"accept error");
+  client_socket = accept(listen_socket, (struct sockaddr *) &client_address,&socketsize);
+  err(client_socket,"accept error");
 
-    //accept() the client connection
-    return client_socket;
+  //accept() the client connection
+  return client_socket;
 }
 
 
