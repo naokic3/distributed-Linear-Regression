@@ -24,3 +24,6 @@ Continued work on gradient functions. Got algorithm working.
 
 ### 2026-01-12 - Working on distributing to processes within the computer
 Started work on communication between pipes, parallel processing.
+
+### 2026-01-13 - Debugging distribution algorithm and adding optimizations
+Heavy debugging day for algorithm.c and process.c. Got parallel compute version with no networking working. Optimized algorithm after realizing pipe buffers are max 64kb. Switched to shared memory. Branched off optimization to work on improvements.
