@@ -6,7 +6,7 @@
 #include <math.h>
 #include <string.h>
 #include "Data_Generate.h"
-#define NUM_PROCESSES 1
+#define NUM_PROCESSES 28
 
 /// 1 is WRITE END, 0 is READ END
 
@@ -128,12 +128,12 @@ int main(int argc, char *argv[]){
 
 
 void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
-    printf("Worker %d starting training\n", id);
+    //printf("Worker %d starting training\n", id);
     double* weights = calloc(dims + 1,sizeof(double));
 
-    weights = regress(weights,data,dims,num_points, 0.01);
-    printf("Worker %d STEP2\n", id);
+    weights = regress(weights,data,dims,num_points, 0.0001);
+    //printf("Worker %d STEP2\n", id);
     write(pipefd, weights, sizeof(double) * (dims + 1));
-    printf("Worker %d sent weights and exiting\n", id);
+    //printf("Worker %d sent weights and exiting\n", id);
     free(weights);
 }

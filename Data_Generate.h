@@ -34,8 +34,8 @@ void saveData(char* filename, int points, int dims, double** data);
 //algorithm.c
 double equation(double* weights, double* data_row, int dims);
 double loss(double* weights, double* data_row, int dims);
-double gradient(double* weights, double** data, int dims, int points, int learningRate);
-double* regress(double* weights, double** data, int dims, int points, int learningRate);
+double gradient(double* weights, double** data, int dims, int points, double learningRate);
+double* regress(double* weights, double** data, int dims, int points, double learningRate);
 void average(char* filename, int dims);
 
 //process.c
