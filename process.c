@@ -34,7 +34,10 @@ int main(int argc, char *argv[]){
     fclose(file);
     printf("loaded data from file!!! num_points: %d, dims: %d\n", num_points, dims);
 
-    // _____-----NOW ACTUAL PROCESSING
+
+
+
+    // _____-----NOW ACTUAL PROCESSING------------------------------------------------------------------------
 
     int pipes[NUM_PROCESSES][2];
     for(int i=0;i<NUM_PROCESSES;i++){
@@ -46,6 +49,9 @@ int main(int argc, char *argv[]){
     double** data_ptr = data;
     int piece = num_points / NUM_PROCESSES;
     for(int i=0;i<NUM_PROCESSES;i++){
+        //write num points and dims first
+        write(pipes[i][1], &piece, sizeof(int));             //writing num points
+        write(pipes[i][1], &dims, sizeof(int));              //writing num dims
         for(int x=0; x<(piece); x++){
             write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+2));
         }
@@ -53,26 +59,27 @@ int main(int argc, char *argv[]){
     }
     printf("sent data to workers!! each piece is %d\n\n\n", piece);
     
+
+
+
+
+
+    //WORKER SECTION
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
 
         if(pid == 0){
             //child
-            close(pipes[x][0]); //close write for child
             //read data from pipes.
-            printf("Hello! worker %d reading data!\n", x);
             int num_pointsR,dimsR;
-            read(pipes[x][1], &num_pointsR, sizeof(int) ); //read num points
-            read(pipes[x][1], &dimsR, sizeof(int) ); // read num dims
-
-            printf("Worker %d received num_points: %d, dims: %d\n", x, num_pointsR, dimsR);
-
+            read(pipes[x][0], &num_pointsR, sizeof(int) ); //read num points
+            read(pipes[x][0], &dimsR, sizeof(int) ); // read num dims
             double** dataR = calloc(num_pointsR,sizeof(double*));
             for(int i=0;i<num_pointsR;i++){
                 dataR[i] = calloc(dimsR +2,sizeof(double));
-                read(pipes[x][1],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
+                read(pipes[x][0],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
             }
-
+            printf("Worker %d received num_points: %d, dims: %d\n", x, num_pointsR, dimsR);
             trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
             return 0;
         } else{
@@ -83,10 +90,12 @@ int main(int argc, char *argv[]){
 
 
     ////WAIT FOR CHILDREN TO FINSIH THEN
-    for(int x=0; x<NUM_PROCESSES; x++){
+    for(int i=1;i<NUM_PROCESSES+1;i++){
         wait(NULL);
+        printf("Worker %d has finished PARENT SIDE\n", i);
     }
-    
+
+    printf("All workers have finished training!! Now collecting weights\n");
     //adding up the weights for all processes
     double* weights_final = calloc(dims+1,sizeof(double));
     for(int i=0;i<NUM_PROCESSES;i++){
@@ -117,8 +126,7 @@ int main(int argc, char *argv[]){
 void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
     double* weights = calloc(dims + 1,sizeof(double));
     weights = regress(weights,data,dims,num_points, 0.01);
-    printf("Worker %ddone!!!!!. weights are being sent\n", id);
     write(pipefd, weights, sizeof(double) * (dims + 1));
+    printf("Worker %d sent weights and exiting\n", id);
     free(weights);
-    exit(0);
 }

@@ -58,8 +58,8 @@ int main(int argc, char *argv[]){
         trueWeights[i] = randomDouble(-10,10);
     }
     printf("True equation:\n");
-    for(int i=1;i<dims;i++){
-        printf("%f * x(%d) + ",trueWeights[i],i+1);
+    for(int i=1;i<dims+1;i++){
+        printf("%f * x(%d) + ",trueWeights[i],i);
     }
     printf(" %f\n\n",trueBias);
 
@@ -75,7 +75,7 @@ int main(int argc, char *argv[]){
         double Y = 0;
         for(int x=1;x<=dims;x++){  /// FORMAT IS y =mx +b-----  data[i][0] = y, data[i][1] = x1 ... data[i][dims + 1] = Bias
             dataPoints[i][x] = randomDouble(-10,10);   // random init dataPoints
-            Y += dataPoints[i][x] * (trueWeights[x] + NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
+            Y += dataPoints[i][x] * (trueWeights[x]+ NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
         }
         //for speed compute, place 1 for bias multiplier
         dataPoints[i][dims + 1] = 1;
