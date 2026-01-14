@@ -7,7 +7,7 @@
 #include <string.h>
 #include "Data_Generate.h"
 #define NUM_PROCESSES 28
-
+#include <time.h>
 /// 1 is WRITE END, 0 is READ END
 
 
@@ -18,7 +18,11 @@ void err_dg(){
 }
 
 int main(int argc, char *argv[]){
+    //clock
+    time_t program_start = time(NULL);
+
     // call data generate.
+
     char* filename = "data.txt";
     FILE* file = fopen(filename, "r");
     if(!file){
@@ -26,72 +30,77 @@ int main(int argc, char *argv[]){
         exit(1);
     }
     
+
+
     int num_points, dims;
-    fscanf(file, "%d %d", &num_points, &dims);
+    fread(&num_points, sizeof(int), 1, file);
+    fread(&dims, sizeof(int), 1, file);  //num points / dims
+
+    //GET SHARED MEMORY .........................-------------------------------------------------------------------------------------------
+    int rowSize = dims + 2; 
+    long long total_size = num_points * rowSize * sizeof(double);
+    int shmid = shmget(IPC_PRIVATE, total_size, IPC_CREAT | 0666);
+    if(shmid < 0){
+        err_dg();
+    }
+    double* shared = (double*)shmat(shmid, NULL, 0);
+    if(shared == (double*)-1){
+        err_dg();
+    }
+    printf("shared memory allocated! size: %lld bytes\n", total_size);
+
+
+
+    //--------------LOAD DATA INTO SHARED MEMORY-----------------------------------------------------------------------------------------------
     double** data = calloc(num_points, sizeof(double*));
     for(int i=0; i<num_points; i++){
-        data[i] = calloc(dims+2, sizeof(double));
-        for(int j=0; j<dims+2; j++){
-            fscanf(file, "%lf", &data[i][j]);
-        }
+        fread(&shared[i*rowSize], sizeof(double), rowSize,file);
     }
     fclose(file);
+    
     printf("loaded data from file!!! num_points: %d, dims: %d\n", num_points, dims);
 
 
 
+    // _____-----NOW ACTUAL PROCESSING----------------------------------------------------------------------------------------------------------
 
-    // _____-----NOW ACTUAL PROCESSING------------------------------------------------------------------------
-
-    int pipes[NUM_PROCESSES][2];
+    int RESULTpipes[NUM_PROCESSES][2];
     for(int i=0;i<NUM_PROCESSES;i++){
-        if(pipe(pipes[i]) == -1){
+        if(pipe(RESULTpipes[i]) == -1){
             err_dg();
         }
     }
-    printf("initialized pipes! \n");
-    double** data_ptr = data;
-    int piece = num_points / NUM_PROCESSES;
-    for(int i=0;i<NUM_PROCESSES;i++){
-        //write num points and dims first
-        write(pipes[i][1], &piece, sizeof(int));             //writing num points
-        write(pipes[i][1], &dims, sizeof(int));              //writing num dims
-        for(int x=0; x<(piece); x++){
-            write(pipes[i][1], data_ptr[x], sizeof(double) * (dims+2));
-        }
-        data_ptr += (piece); //move pointer forward
-    }
-    printf("sent data to workers!! each piece is %d\n\n\n", piece);
 
+    printf("initialized result pipes! \n");
+    int piece = num_points / NUM_PROCESSES;
+
+    printf("sent data to workers!! each piece is %d\n\n\n", piece);
 
 
     //WORKER SECTION
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
-
         if(pid == 0){
-            //child
-            //read data from pipes.
-            int num_pointsR,dimsR;
-            read(pipes[x][0], &num_pointsR, sizeof(int) ); //read num points
-            read(pipes[x][0], &dimsR, sizeof(int) ); // read num dims
-            
-            double** dataR = calloc(num_pointsR,sizeof(double*));
-            for(int i=0;i<num_pointsR;i++){
-                dataR[i] = calloc(dimsR +2,sizeof(double));
-                read(pipes[x][0],dataR[i],sizeof(double) * (dimsR +2));      //read data!!
+            //CHILD PROCESS
+            int start = x * piece;
+            int pointsC = piece;
+            double** my_data = calloc(pointsC, sizeof(double*));
+            for(int i=0; i<pointsC; i++){
+                // Point directly to shared memory (no copying!)
+                my_data[i] = &shared[(start + i) * rowSize];
             }
-            //close(pipes[x][0]); // DONE READING
-
-            //printf("Worker %d received num_points: %d, dims: %d\n", x, num_pointsR, dimsR);
-            trainWorker(x,dataR,num_pointsR,dimsR,pipes[x][1]);
+            trainWorker(x,my_data,pointsC,dims,RESULTpipes[x][1]);
             //close(pipes[x][1]);
             exit(0);
-        }else{
-
         }
     }
 
+
+
+    //PARENT SECTION-----------------------------------------------------------------------------------------------------------------------
+    for(int i=0; i<NUM_PROCESSES; i++){
+        close(RESULTpipes[i][1]);
+    }
 
     ////WAIT FOR CHILDREN TO FINSIH THEN
     for(int i=0;i<NUM_PROCESSES;i++){
@@ -105,7 +114,7 @@ int main(int argc, char *argv[]){
     for(int i=0;i<NUM_PROCESSES;i++){
         double* weights = calloc(dims+1,sizeof(double));
 
-        read(pipes[i][0], weights,sizeof(double)*(dims+1));
+        read(RESULTpipes[i][0], weights,sizeof(double)*(dims+1));
         for(int x=0;x<(dims+1);x++){
             weights_final[x] += weights[x];
         }
@@ -122,6 +131,10 @@ int main(int argc, char *argv[]){
 
     for(int i=0;i<num_points;i++) free(data[i]);
     free(data);
+
+    time_t program_end = time(NULL);
+    double total_time = difftime(program_end, program_start);
+    printf("Total program time: %f seconds\n", total_time);
 
     return 0;
 }

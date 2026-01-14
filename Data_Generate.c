@@ -103,21 +103,15 @@ int main(int argc, char *argv[]){
 
 
 void saveData(char* filename, int points, int dims, double** data){//write data into a file!
-    int fd = open(filename,O_WRONLY|O_CREAT|O_TRUNC,0644);
-    if(fd < 0){
+    FILE* fd = fopen(filename,"wb");
+    if(fd == NULL){
         err_dg();
     }
-    char buffer[50000];
-    int count = sprintf(buffer, "%d %d\n", points, dims);
-    write(fd, buffer, count);
-    for(int i=0;i<points;i++){
-        int count =0;
-        count += sprintf(buffer + count,"%f ",data[i][0]);
-        for(int x=1;x<=dims+1;x++){
-            count += sprintf(buffer+count,"%f ",data[i][x]);
-        }
-        count += sprintf(buffer +count,"\n");
-        write(fd, buffer, count);
+    fwrite(&points, sizeof(int), 1, fd);
+    fwrite(&dims, sizeof(int), 1, fd);
+    
+    for(int i=0; i<points; i++){
+        fwrite(data[i], sizeof(double), dims+2, fd);
     }
-    close(fd);
+    fclose(fd);
 }
