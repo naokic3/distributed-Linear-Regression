@@ -23,9 +23,18 @@ int main(int argc, char *argv[]) {
   }
   int server_socket = client_tcp_handshake(argv[1]);
   printf("Connected to server at %s\n", argv[1]);
-  char sbuffer[BUFFER_SIZE];
-  char rbuffer[BUFFER_SIZE];
+  int rbuffer[2];
+  // receive initial data from server
+  recv(server_socket, rbuffer, sizeof(rbuffer), 0);
+  int num_points = rbuffer[0];
+  int dims = rbuffer[1];
+  printf("Received num_points: %d, dims: %d from server\n", num_points, dims);
+  long long total_size = num_points * (dims + 2) * sizeof(double);
+  double** data = calloc(total_size, sizeof(double*));
   // receive data from server
+  recv(server_socket, data, total_size, 0);
+  printf("Received data from server\n");
+
   // run regression
   // send back gradients
 

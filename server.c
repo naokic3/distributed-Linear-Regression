@@ -48,8 +48,27 @@ while(1) {
 
     int rowSize = dims + 2; 
     long long total_size = num_points * rowSize * sizeof(double);
+    double** data = calloc(total_size, sizeof(double*)); 
 
+    for(int i=0; i<num_points; i++){
+        fread(data[i], sizeof(double), rowSize,file);
+    }
+    fclose(file);
     ///////////////////////////////////////////////////////////
+    ///////////////LOAD DATA INTO SOCKETS/////////////////////////
+    send(client_socket, &num_points, sizeof(int), 0);
+    send(client_socket, &dims, sizeof(int), 0);
+    send(client_socket, data, strlen(data), 0); //might need to break up
+    
+
+
+
+
+
+
+
+
+    //////////////////////////////////////////////////
 
 
 
