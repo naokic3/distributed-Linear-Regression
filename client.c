@@ -30,17 +30,34 @@ int main(int argc, char *argv[]) {
   int dims = rbuffer[1];
   printf("Received num_points: %d, dims: %d from server\n", num_points, dims);
   long long total_size = num_points * (dims + 2) * sizeof(double);
-  double** data = calloc(total_size, sizeof(double*));
-  // receive data from server
-  recv(server_socket, data, total_size, 0);
-  printf("Received data from server\n");
 
-  // run regression
-  // send back gradients
 
-  while(1) {
-    // keep alive for now
-  }
+  ///////////////////ALLOCATE SHARED MEMORY?///////////////////////////
+    int rowSize = dims + 2; 
+    long long total_size = num_points * rowSize * sizeof(double);
+    int shmid = shmget(IPC_PRIVATE, total_size, IPC_CREAT | 0666);
+    if(shmid < 0){
+      err_dg();
+    }
+    double* shared = (double*)shmat(shmid, NULL, 0);
+    if(shared == (double*)-1){
+        err_dg();
+    }
+    printf("shared memory allocated! size: %lld bytes\n", total_size);
 
+    for(int i=0; i<num_points; i++){
+      recv(server_socket, &shared[i*rowSize], sizeof(double)*rowSize, 0);
+    }
+    printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);
+
+
+  /////////////////////////RUN REGRESSIOn///////////////////////////////
+  double* weights = calloc(dims + 1, sizeof(double));
+  double* weights = regresssionFULL(shared);
+  //////////////////////SEND BACK WEIGHTS FOR GLOBAL AGGREGATION///////////////////////////
+  send(server_socket, weights, sizeof(double)*(dims + 1), 0);
+  close(server_socket);
+  printf("[CLIENT] exiting... sent weights to server\n");
+  exit(0);
   return 0;
 }

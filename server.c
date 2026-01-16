@@ -59,16 +59,8 @@ while(1) {
     send(client_socket, &num_points, sizeof(int), 0);
     send(client_socket, &dims, sizeof(int), 0);
     send(client_socket, data, strlen(data), 0); //might need to break up
-    
 
 
-
-
-
-
-
-
-    //////////////////////////////////////////////////
 
 
 
