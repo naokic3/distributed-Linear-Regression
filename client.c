@@ -23,7 +23,8 @@ int main(int argc, char *argv[]) {
   }
   int server_socket = client_tcp_handshake(argv[1]);
   printf("Connected to server at %s\n", argv[1]);
-
+  char sbuffer[BUFFER_SIZE];
+  char rbuffer[BUFFER_SIZE];
   // receive data from server
   // run regression
   // send back gradients
