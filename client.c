@@ -18,7 +18,7 @@ int main(int argc, char *argv[]) {
        getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
          char my_ip[INET_ADDRSTRLEN];
            inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
-  printf("Connected to server at %s\n", my_ip);
+  printf("Connected to server at %s\n", IP);
   int rbuffer[2];
   // receive initial data from server
   int rec = recv(server_socket, rbuffer, sizeof(rbuffer),MSG_WAITALL);
@@ -56,9 +56,10 @@ int main(int argc, char *argv[]) {
     }
     //printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);
   
-  close(server_socket);
+
   /////////////////////////RUN REGRESSIOn///////////////////////////////
   double* weights = regressionFULL(shared, num_points, dims);
+  
   //////////////////////reconnect w client and SEND BACK WEIGHTS FOR GLOBAL AGGREGATION///////////////////////////
   server_socket = client_tcp_handshake(IP);
   if(server_socket < 0){
