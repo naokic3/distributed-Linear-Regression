@@ -129,10 +129,10 @@ int main(int argc, char *argv[]) {
         weightsfinal[x] += weights[x];
       }
       free(weights);
-      //printf("[Master] Received weights from worker %d:\n", i);
-      //for(int x = 0; x <= dims; x++) {
-      //  printf("  w[%d] = %f\n", x, weights[x]);
-      //}
+      printf("[Master] Received weights from worker %d:\n", i);
+      for(int x = 0; x <= dims; x++) {
+        printf("  w[%d] = %f\n", x, weights[x]);
+      }
       close(client_socket);
       exit(0);
   } else if(pid <0){
