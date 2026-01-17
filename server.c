@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
   
   signal(SIGINT, sighandler);
   int listen_socket = server_setup();
-  printf("Server is listening on port 9845...\n");
+  printf("Server is listening on port 9848...\n");
 
   int num_workers = 30;
   char *machine_prefix = "marge";
@@ -25,7 +25,7 @@ int main(int argc, char *argv[]) {
       char remote_path[256];
       sprintf(remote_path, "149.89.40.%d", 100 + i); 
       printf("[Master] Launching worker on %s\n", remote_path);
-      execlp("ssh", "ssh", remote_path, "./client", server_ip, NULL); //149.89.40.(100-134)
+      execlp("ssh", "ssh", remote_path, "cd Systems/p03-final-10f-conningn-gereltodt && ./client", server_ip, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
     }
