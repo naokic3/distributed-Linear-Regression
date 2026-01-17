@@ -1,6 +1,6 @@
 
 #include "Data_Generate.h"
-#define NUM_PROCESSES 5
+#define NUM_PROCESSES 6
 #include <time.h>
 /// 1 is WRITE END, 0 is READ END
 
