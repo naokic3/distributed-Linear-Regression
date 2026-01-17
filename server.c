@@ -81,10 +81,13 @@ int main(int argc, char *argv[]) {
   int pointsworker = num_points / num_workers;
   
   int remainder = num_points % num_workers;
-  
+  int client_sockets[num_workers];
+for(int i=0;i<num_workers;i++){
+    client_sockets[i] = server_tcp_handshake(listen_socket);
+}
   //SEND DATA LOOP
   for(int i = 0; i < num_workers; i++){
-    int client_socket = server_tcp_handshake(listen_socket);
+    int client_socket = client_sockets[i];
 
     printf("[Master] Connection accepted from %dth worker! iter 1 \n", i+1);
     int pid = fork();
@@ -129,14 +132,11 @@ int main(int argc, char *argv[]) {
         }
       close(client_socket);
       exit(0);
-    }else if(pid <0){
-      printf("error with forking server.c");
-      close(client_socket);
-      exit(0);
-    } else{
-      close(client_socket);
     }
   }
+  for(int i = 0; i < num_workers; i++){
+    close(client_sockets[i]);
+}
   printf("[Master] Waiting for data sends to finish\n");
     for(int i = 0; i < num_workers; i++){
       wait(NULL);
