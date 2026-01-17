@@ -32,3 +32,6 @@ Heavy debugging day for algorithm.c and process.c. Got parallel compute version 
 
 ### 2026-01-15 - Started actual network distribution process, hooked up to regression (still requires some debugging)
 Turo got handshake, client ssh working, I then got data transfer process working. Server reads from file of data and sends a slice to each client. The client reads directly into shared memory and runs regression. Once a client is done, it writes the final weights back to the server to be aggregated at the end.
+
+### 2026-01-16 - Finished up network distribution process.
+Project is completed. Debugged, tested, filmed video
