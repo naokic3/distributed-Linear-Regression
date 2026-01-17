@@ -104,14 +104,14 @@ int client_tcp_handshake(char * server_address) {
   setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
   err(serverd,"socket creation error client side");
 
-  int bufSize = socketbuffer;
-  setsockopt(serverd, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
-  setsockopt(serverd, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
+  
 
 
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");
-
+  int bufSize = socketbuffer;
+  setsockopt(serverd, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
+  setsockopt(serverd, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
   free(hints);
   freeaddrinfo(results);
 
