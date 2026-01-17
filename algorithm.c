@@ -2,31 +2,29 @@
 
 double equation(double* weights, double* data_row, int dims){
     // y = p1 * x1 + p2 * x2 ... pn * xn + b
-    double total =0;
-    for(int i=0;i<=dims;i++){
-        total += weights[i] * data_row[i + 1];
-    }
-    return total;
+  double total =0;
+  for(int i=0;i<=dims;i++){
+    total += weights[i] * data_row[i + 1];
+  }
+  return total;
 }
 
 double loss(double* weights, double* data_row,int dims){
-    return equation(weights,data_row,dims) - data_row[0];
+  return equation(weights,data_row,dims) - data_row[0];
 }
 
 double gradient(double* weights, double** data, int dims,int points, double learningRate){
     // gradient: partial derivative with respect to p_subn of parameter of 1/2m * (sum of all data points (yhat - y) ^ 2)
-    double* grad = calloc(dims + 1,sizeof(double));//
-    for(int i=0;i<points;i++) {
-
-        double* data_row = data[i];
-
-        double error = loss(weights,data_row,dims);
-        for(int x=0;x<=dims;x++){
-            grad[x] += error * data_row[x+1];
-        }
+  double* grad = calloc(dims + 1,sizeof(double));
+  for(int i=0;i<points;i++){
+    double* data_row = data[i];
+    double error = loss(weights,data_row,dims);
+    for(int x=0;x<=dims;x++){
+      grad[x] += error * data_row[x+1];
     }
+  }
     double gradmag = 0;
-    for(int i=0; i<dims+1; i++){
+    for(int i=0;i<dims+1;i++){
       double gradavg = grad[i] / (double)points;
       //printf("grad :%f, points:%d,gradavg %f\n", grad[i], points, gradavg);
       //printf("weights before: %f ", weights[i]);

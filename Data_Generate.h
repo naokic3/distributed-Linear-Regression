@@ -17,6 +17,7 @@
 #include <sys/wait.h>
 #ifndef PI
 #define PI 3.14159265358979323846
+#define NUMBER_PROCESSES 30
 #endif
 
 //networking.c

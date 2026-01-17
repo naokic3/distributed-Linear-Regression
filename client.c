@@ -9,10 +9,6 @@ void sighandler(int signo){
 
 int main(int argc, char *argv[]) {
   signal(SIGINT, sighandler);
-  if (argc < 2) {
-    printf("Usage: ./client <server_ip>\n");
-    exit(1);
-  }
   char* IP = "149.89.40.100";
   int server_socket = client_tcp_handshake(IP);
   printf("Connected to server at %s\n", IP);

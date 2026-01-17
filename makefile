@@ -16,9 +16,8 @@ client: client.o networking.o algorithm.o
 data: Data_Generate.c algorithm.c
 	gcc $(FLAGS) Data_Generate.c algorithm.c -o generated -lm
 
-
 process: process.c algorithm.c
 	gcc $(FLAGS) process.c algorithm.c -o process -lm
 
 clean:
-	rm -f *.o server client generated process
+	rm -f *.o server client generated process data.txt
