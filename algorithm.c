@@ -33,11 +33,19 @@ double* regress(double* weights, double** data, int dims,int points, double lear
     weights[i] = 0.1;
   }
   int iter = 0;
+  double prevGrad = 1e10;
   double grad = gradient(weights,data,dims,points,learningRate); //initial grad
   while(grad > 0.2 && iter < 10000){
     grad = gradient(weights,data,dims,points,learningRate); //run grad descent
-  
+    if(grad < prevGrad){
+      learningRate *= 1.05;  
+    }else{
+      learningRate *= 0.5;  
+    }
+    if(learningRate > 1.0) {learningRate = 1.0;}
+    if(learningRate < 1e-7) {learningRate = 1e-7;}
   iter++;
+  prevGrad = grad;
   }
   return weights;
 }
