@@ -33,6 +33,8 @@ int server_setup() {
 
 
   int yes = 1;
+  setsockopt(clientd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)); 
+  setsockopt(clientd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
   int sockOpt =  setsockopt(clientd, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof(yes));
   err(sockOpt,"sockopt  error");
 
