@@ -33,6 +33,14 @@ int main(int argc, char *argv[]) {
       execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
+      } else{
+        getcwd(cwd, sizeof(cwd));
+      sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
+      sprintf(remote_path, "149.89.40.%d", 100 + num_workers+1); 
+      printf("[Master] Launching worker on %s\n", remote_path);
+      execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
+      perror("ssh failed");
+      exit(1);
       }
       
     }
