@@ -1,5 +1,6 @@
 #include "Data_Generate.h"
 //will be the main server for the distributed computing. Will also macro to ssh into other pcs.
+
 void sighandler(int signo){
 if (signo == SIGINT){
   printf("\nServer shutting down.\n");
@@ -13,70 +14,87 @@ int listen_socket = server_setup();
 printf("Server is listening on port 9845...\n");
 
 int num_workers = 20;
-char *machine_prefix = "marge"
+char *machine_prefix = "marge";
 
-for (int i = 0; i < num_workers; i++) {
+for(int i = 1; i <= num_workers; i++){
   int f = fork();
-  if (f == 0) { // child
+  if(f == 0){ // child
     char remote_path[256] = "149.89.40.";
     sprintf(remote_path, "%d", i); 
     printf("[Master] Launching worker on %s\n", remote_path);
-    execlp("ssh", "ssh", remote_path, "./client", NULL); //149.89.40.(100-134)
-    
+    execlp("ssh", "ssh", remote_path, "./client", server_ip, NULL); //149.89.40.(100-134)
     perror("ssh failed");
     exit(1);
   }
 }
 
-while(1) {
+char* filename = "data.txt";
+FILE* file = fopen(filename, "r");
+if(!file){
+  perror("Cannot open file");
+  exit(1);
+}
+//READING FROM FILE DATA////////////////////////////////////
+int num_points, dims;
+fread(&num_points, sizeof(int), 1, file);
+fread(&dims, sizeof(int), 1, file);
+
+int rowSize = dims + 2; 
+long long total_size = num_points * rowSize * sizeof(double);
+double** data = calloc(total_size, sizeof(double*)); 
+
+for(int i=0; i<num_points; i++){
+  fread(data[i], sizeof(double), rowSize,file);
+}
+fclose(file);
+
+
+int i = 0;
+//SEND DATA LOOP
+while(i < num_workers){
   int client_socket = server_tcp_handshake(listen_socket);
-  printf("[Master] Connection accepted from a worker!\n");
+  printf("[Master] Connection accepted from %dth worker! iter 1 \n", i);
+
   int pid = fork();
-  if (pid == 0) {
-    // read from data.txt
-    //place data onto buffer.
-    char* filename = "data.txt";
-    FILE* file = fopen(filename, "r");
-    if(!file){
-        perror("Cannot open file");
-        exit(1);
-    }
-    //READING FROM FILE DATA////////////////////////////////////
-    int num_points, dims;
-    fread(&num_points, sizeof(int), 1, file);
-    fread(&dims, sizeof(int), 1, file);
+  if(pid == 0) {
+    long sizeDist = total_size / num_workers;
+    double** dataSEND = data[sizeDist * i];
 
-    int rowSize = dims + 2; 
-    long long total_size = num_points * rowSize * sizeof(double);
-    double** data = calloc(total_size, sizeof(double*)); 
-
-    for(int i=0; i<num_points; i++){
-        fread(data[i], sizeof(double), rowSize,file);
-    }
-    fclose(file);
-    ///////////////////////////////////////////////////////////
     ///////////////LOAD DATA INTO SOCKETS/////////////////////////
-    send(client_socket, &num_points, sizeof(int), 0);
+    send(client_socket, &sizeDist, sizeof(int), 0);
     send(client_socket, &dims, sizeof(int), 0);
-    send(client_socket, data, strlen(data), 0); //might need to break up
-
-
-
-
-
-
-    // send dimensions/points to worker
-    // receive gradient result
+    send(client_socket, dataSEND, strlen(dataSEND), 0); //might need to break up
     close(client_socket);
-    exit(0);
+    i++;
   } else if(pid <0){
     printf("error with forking");
     close(client_socket);
     exit(0);
   }
+}
+
+i = 0;
+while(i<num_workers){
+  int client_socket = server_tcp_handshake(listen_socket);
+  printf("[Master] Connection accepted from %dth worker! iter 2 \n", i);
+  int pid = fork();
+  if(pid == 0){
+    // send dimensions/points to worker
+    // receive gradient result
+    double* weights = calloc(dims + 1, sizeof(double));
+    recv(client_socket, weights, sizeof(double)*(dims + 1), 0);
+    printf("[Master] Received weights from worker:\n");
+    close(client_socket);
+    exit(0);
+} else if(pid <0){
+  printf("error with forking");
+  close(client_socket);
+  exit(0);
+  }
   close(client_socket);
 }
 
 
-return 0;
+
+    
 }

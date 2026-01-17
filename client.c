@@ -22,6 +22,8 @@ int main(int argc, char *argv[]) {
     exit(1);
   }
   int server_socket = client_tcp_handshake(argv[1]);
+
+  
   printf("Connected to server at %s\n", argv[1]);
   int rbuffer[2];
   // receive initial data from server
