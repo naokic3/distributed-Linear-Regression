@@ -80,8 +80,7 @@ int main(int argc, char *argv[]) {
   //SEND DATA LOOP
   for(int i = 0; i < num_workers; i++){
     int client_socket = server_tcp_handshake(listen_socket);
-    printf("[PID %d] Distributing %d points to %d local workers (each gets %d)\n", 
-           getpid(), num_points, NUMBER_PROCESSES, pointsworker);
+
     printf("[Master] Connection accepted from %dth worker! iter 1 \n", i+1);
     int pid = fork();
     if(pid == 0) {
