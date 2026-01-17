@@ -20,7 +20,7 @@ int main(int argc, char *argv[]) {
   }
   int num_points = rbuffer[0];
   int dims = rbuffer[1];
-  printf("Received num_points: %d, dims: %d from server\n", num_points, dims);
+  //printf("Received num_points: %d, dims: %d from server\n", num_points, dims);
 
   ///////////////////ALLOCATE SHARED MEMORY///////////////////////////
     int rowSize = dims + 2; 
@@ -33,7 +33,7 @@ int main(int argc, char *argv[]) {
     if(shared == (double*)-1){
         err_dg();
     }
-    printf("shared memory allocated! size: %lld bytes\n", total_size);
+    //printf("shared memory allocated! size: %lld bytes\n", total_size);
 
     long long bytesR = 0;
     char* data = (char*)shared;
@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
       }
         bytesR += n;
     }
-    printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);
+    //printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);
   
 
   /////////////////////////RUN REGRESSIOn///////////////////////////////
@@ -64,7 +64,7 @@ int main(int argc, char *argv[]) {
   shmdt(shared);
   shmctl(shmid, IPC_RMID, NULL);
   free(weights);
-  printf("[CLIENT] exiting... sent weights to server\n");
+  //printf("[CLIENT] exiting... sent weights to server\n");
   exit(0);
   return 0;
 }
