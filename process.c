@@ -59,7 +59,7 @@ double* regressionFULL(double* shared, int num_points, int dims){
     //printf("initialized result pipes! \n");
     int piece = num_points / NUM_PROCESSES;
         printf("[PID %d] Distributing %d points to %d local workers \n", 
-           getpid(), num_points, NUMBER_PROCESSES);
+           getpid(), num_points, NUM_PROCESSES);
     printf("sent data to workers!! each piece is %d\n\n\n", piece);
 
 
@@ -93,6 +93,7 @@ double* regressionFULL(double* shared, int num_points, int dims){
 
     ////WAIT FOR CHILDREN TO FINSIH THEN
     for(int i=0;i<NUM_PROCESSES;i++){
+        printf("parent waiting for worker %d to finish\n", i);
         wait(NULL);
         //printf("Worker %d has finished PARENT SIDE\n", i);
     }

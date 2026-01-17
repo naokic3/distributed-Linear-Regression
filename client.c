@@ -12,6 +12,12 @@ int main(int argc, char *argv[]) {
   signal(SIGINT, sighandler);
   char* IP = "149.89.40.100";
   int server_socket = client_tcp_handshake(IP);
+  ///getting ip address 
+   struct sockaddr_in local_addr;
+     socklen_t addr_len = sizeof(local_addr);
+       getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
+         char my_ip[INET_ADDRSTRLEN];
+           inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
   printf("Connected to server at %s\n", IP);
   int rbuffer[2];
   // receive initial data from server
