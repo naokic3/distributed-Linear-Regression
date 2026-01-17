@@ -5,7 +5,7 @@
 /// 1 is WRITE END, 0 is READ END
 
 
-double* regresssionFULL(double* shared, int num_points, int dims){
+double* regressionFULL(double* shared, int num_points, int dims){
     //clock
     time_t program_start = time(NULL);
 
