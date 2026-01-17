@@ -9,18 +9,36 @@ if (signo == SIGINT){
 }
 
 int main(int argc, char *argv[]) {
+  ///GET INFO ON DATA GENERATION
+  char* filename;
+  int points,dims;
+  if(argc == 4){
+    points = atoi(argv[1]);
+    dims = atoi(argv[2]);
+    filename = argv[3];
+  }else{
+    printf("wrong input! Input filename, # data points, dimensions\n");
+    exit(0);
+  }
+  generateData(filename, points, dims);
+
+
+
+
+
+
 signal(SIGINT, sighandler);
 int listen_socket = server_setup();
 printf("Server is listening on port 9845...\n");
 
-int num_workers = 20;
+int num_workers = 30;
 char *machine_prefix = "marge";
-
+char* server_ip = "149.89.40.100"; 
 for(int i = 1; i <= num_workers; i++){
   int f = fork();
   if(f == 0){ // child
-    char remote_path[256] = "149.89.40.";
-    sprintf(remote_path, "%d", i); 
+    char remote_path[256];
+    sprintf(remote_path, "149.89.40.%d", 100 + i); 
     printf("[Master] Launching worker on %s\n", remote_path);
     execlp("ssh", "ssh", remote_path, "./client", server_ip, NULL); //149.89.40.(100-134)
     perror("ssh failed");
@@ -44,6 +62,7 @@ long long total_size = num_points * rowSize * sizeof(double);
 double** data = calloc(total_size, sizeof(double*)); 
 
 for(int i=0; i<num_points; i++){
+  data[i] = calloc(rowSize, sizeof(double));
   fread(data[i], sizeof(double), rowSize,file);
 }
 fclose(file);
