@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
   
   ///GET INFO ON DATA GENERATION
   char* filename = "data.txt";
-  
+  time_t program_start = time(NULL);
   signal(SIGINT, sighandler);
   int listen_socket = server_setup();
   printf("Server is listening on port 9848...\n");
@@ -203,6 +203,9 @@ for(int i=0; i < num_workers; i++){
   }
   free(weightsfinal);
   printf("[Master] All workers completed. \n");
+  time_t program_end = time(NULL);
+  double total_time = difftime(program_end, program_start);
+  printf("[Master] Total time: %lf seconds\n", total_time);
   free(data);
   close(listen_socket);
   return 0;   
