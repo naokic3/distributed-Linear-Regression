@@ -40,6 +40,13 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
 ### Instructions:
 User must be on marge, or sshed onto marge to initiate the server. run "make data" to create the dataset. The preset dataset is 100000 points with 32 dimensions per point. You can change it by running "./generate <num_data_points> <num_dimensions>". Then run "make server" and "make client" to compile the server,client, and algorithm files. the user can then run the regression with ./server. Results of the fitted weights will be printed, which can be compared to the initial setup weights. 
 
+***MUST BE ON MARGE***
+1. run "make data && make server && make client"
+2. (optional) ./generate <num_data_points> <num_dimensions> (custom dataset dimensions)
+3. run "./server"
+4. compare results!
+
+
 ### Resources/ References:
 - https://www.jmlr.org/papers/volume14/zhang13b/zhang13b.pdf
 - https://beej.us/guide/bgnet/html/
