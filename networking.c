@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <errno.h>
 #include <sys/socket.h>
-#define socketbuffer 212992
+
 /*Create and bind a socket.
 * Place the socket in a listening state.
 * returns the socket descriptor
@@ -35,18 +35,13 @@ int server_setup() {
   int yes = 1;
   setsockopt(clientd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)); 
   setsockopt(clientd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
-
-  int bufSize = socketbuffer;
-  setsockopt(clientd, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
-  setsockopt(clientd, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize)); //changing socket buffer sizes
-
   int sockOpt =  setsockopt(clientd, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof(yes));
   err(sockOpt,"sockopt  error");
 
 
   int binded = bind(clientd, results->ai_addr, results->ai_addrlen);
   err(binded, "bind err");
-  int listening = listen(clientd,30);
+  int listening = listen(clientd,10);
   err(listening,"listen error");
 
   //set socket to listen state
@@ -73,9 +68,6 @@ int server_tcp_handshake(int listen_socket){
   client_socket = accept(listen_socket, (struct sockaddr *) &client_address,&socketsize);
   err(client_socket,"accept error");
 
-  int bufSize = socketbuffer;
-  setsockopt(client_socket, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
-  setsockopt(client_socket, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
   //accept() the client connection
   return client_socket;
 }
@@ -103,12 +95,6 @@ int client_tcp_handshake(char * server_address) {
   int flag = 1;
   setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
   err(serverd,"socket creation error client side");
-
-  int bufSize = socketbuffer;
-  setsockopt(serverd, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
-  setsockopt(serverd, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
-
-
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");
 
