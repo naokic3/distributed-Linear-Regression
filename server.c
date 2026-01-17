@@ -9,6 +9,7 @@ if (signo == SIGINT){
 }
 
 int main(int argc, char *argv[]) {
+  
   ///GET INFO ON DATA GENERATION
   char* filename = "data.txt";
   

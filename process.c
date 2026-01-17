@@ -7,6 +7,7 @@
 
 double* regressionFULL(double* shared, int num_points, int dims){
     //clock
+    fflush(stdout);
     pid_t original_pid = getpid();
     time_t program_start = time(NULL);
 
