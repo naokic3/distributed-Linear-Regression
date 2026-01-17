@@ -113,26 +113,34 @@ int main(int argc, char *argv[]) {
     for(int i = 0; i < num_workers; i++){
       wait(NULL);
     }
+
+
   
   printf("\n DONE !!! \n [Master] Waiting for results from workers!!!\n");
   double* weightsfinal = calloc(dims + 1, sizeof(double));
+
+int weight_pipes[num_workers][2];
+for(int i=0; i < num_workers; i++){
+  if(pipe(weight_pipes[i]) == -1){
+    err_dg();
+  }
+}
+
+
   for(int i=0;i<num_workers;i++){
     int client_socket = server_tcp_handshake(listen_socket);
     printf("[Master] Connection accepted from %dth worker! iter 2 \n", i);
     int pid = fork();
     if(pid == 0){
+
       // send dimensions/points to worker
       // receive gradient result
       double* weights = calloc(dims + 1, sizeof(double));
       recv(client_socket, weights, sizeof(double)*(dims + 1), MSG_WAITALL);
-      for(int x = 0; x <= dims; x++) {
-        weightsfinal[x] += weights[x];
-      }
+      write(weight_pipes[i][1], weights, sizeof(double)*(dims + 1));
+      close(weight_pipes[i][1]);
+      
       free(weights);
-      printf("[Master] Received weights from worker %d:\n", i);
-      for(int x = 0; x <= dims; x++) {
-        printf("  w[%d] = %f\n", x, weights[x]);
-      }
       close(client_socket);
       exit(0);
   } else if(pid <0){
@@ -140,15 +148,28 @@ int main(int argc, char *argv[]) {
     close(client_socket);
     exit(0);
     } else{
-    close(client_socket);
-  }
+      close(client_socket);
+    }
   } 
-
+  
 
   printf("[Master] Waiting for all workers to complete...\n");
   for (int i = 0; i < num_workers; i++) {
     wait(NULL);
   }
+  sleep(0.2);
+    for(int i = 0; i < num_workers; i++){
+    double* weights = calloc(dims + 1, sizeof(double));
+    read(weight_pipes[i][0], weights, sizeof(double)*(dims + 1));
+    printf("[Master] Received weights from worker %d:\n", i);
+    for(int x = 0; x <= dims; x++) {
+        printf("  w[%d] = %f\n", x, weights[x]);
+        weightsfinal[x] += weights[x];
+    }
+    
+    free(weights);
+    close(weight_pipes[i][0]);
+}
   for(int x = 0; x <= dims; x++) {
     weightsfinal[x] /= (double)num_workers;
   }
