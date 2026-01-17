@@ -23,9 +23,13 @@ int main(int argc, char *argv[]) {
     int f = fork();
     if(f == 0){ // child
       char remote_path[256];
+      char cmd[512];
+      char cwd[256];
+      getcwd(cwd, sizeof(cwd));
+      sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
       sprintf(remote_path, "149.89.40.%d", 100 + i); 
       printf("[Master] Launching worker on %s\n", remote_path);
-      execlp("ssh", "ssh", remote_path, "cd Systems/p03-final-10f-conningn-gereltodt && ./client", server_ip, NULL); //149.89.40.(100-134)
+      execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
     }
