@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
   printf("Connected to server at %s\n", IP);
   int rbuffer[2];
   // receive initial data from server
-  int rec = recv(server_socket, rbuffer, sizeof(rbuffer), 0,MSG_WAITALL);
+  int rec = recv(server_socket, rbuffer, sizeof(rbuffer),MSG_WAITALL);
   if(rec < sizeof(rbuffer)){
     printf("ERROR line 19 client.c");
     exit(0);
@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
     char* data = (char*)shared;
     while (bytesR < total_size) {
       long long remain = total_size - bytesR;
-      long long n = recv(server_socket, data + bytesR, remain, 0,MSG_WAITALL);
+      long long n = recv(server_socket, data + bytesR, remain,MSG_WAITALL);
       if(n <= 0) {
         printf("Error receiving data from server\n");
         exit(0);
