@@ -7,6 +7,7 @@
 
 double* regressionFULL(double* shared, int num_points, int dims){
     //clock
+    pid_t original_pid = getpid();
     time_t program_start = time(NULL);
 
     //call data generate.
@@ -138,6 +139,10 @@ double* regressionFULL(double* shared, int num_points, int dims){
     double total_time = difftime(program_end, program_start);
     //printf("Total program time: %f seconds\n", total_time);
     shmdt(shared);
+        if(getpid() != original_pid){
+        printf("[errr] Child process %d overrunning exit\n", getpid());
+        exit(0);
+    }
     return weights_final;
 }
 
