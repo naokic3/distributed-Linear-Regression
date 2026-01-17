@@ -50,7 +50,7 @@ int main(int argc, char *argv[]) {
   double* data = malloc(total_size); 
   fread(data, sizeof(double), num_points * rowSize, file);
   fclose(file);
-
+  
   int pointsworker = num_points / num_workers;
   
   int remainder = num_points % num_workers;
@@ -95,7 +95,7 @@ int main(int argc, char *argv[]) {
         }
         int sent = send(client_socket, dataP + bytes, sendTo, 0);
         if(sent == 0){
-          printf("ERROR line 98");
+          printf("ERROR line 98 server.c");
         }
           bytes += sent;
         }
@@ -124,7 +124,7 @@ int main(int argc, char *argv[]) {
       // send dimensions/points to worker
       // receive gradient result
       double* weights = calloc(dims + 1, sizeof(double));
-      recv(client_socket, weights, sizeof(double)*(dims + 1), 0);
+      recv(client_socket, weights, sizeof(double)*(dims + 1), 0,MSG_WAITALL);
       for(int x = 0; x <= dims; x++) {
         weightsfinal[x] += weights[x];
       }
@@ -136,7 +136,7 @@ int main(int argc, char *argv[]) {
       close(client_socket);
       exit(0);
   } else if(pid <0){
-    printf("error with forking");
+    printf("error with forking server.c");
     close(client_socket);
     exit(0);
     } else{
