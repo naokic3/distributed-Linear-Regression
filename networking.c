@@ -35,13 +35,13 @@ int server_setup() {
   int yes = 1;
   setsockopt(clientd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)); 
   setsockopt(clientd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
-  int sockOpt =  setsockopt(clientd, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof(yes));
-  err(sockOpt,"sockopt  error");
+  //int sockOpt =  setsockopt(clientd, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof(yes));
+  //err(sockOpt,"sockopt  error");
 
 
   int binded = bind(clientd, results->ai_addr, results->ai_addrlen);
   err(binded, "bind err");
-  int listening = listen(clientd,10);
+  int listening = listen(clientd,150);
   err(listening,"listen error");
 
   //set socket to listen state
@@ -93,7 +93,7 @@ int client_tcp_handshake(char * server_address) {
   int serverd;//socket descriptor here
   serverd = socket(results ->ai_family,results->ai_socktype, results->ai_protocol);
   int flag = 1;
-  setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
+  //setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
   err(serverd,"socket creation error client side");
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");

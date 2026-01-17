@@ -64,6 +64,8 @@ int main(int argc, char *argv[]) {
   double* weights = regressionFULL(shared, num_points, dims);
   fflush(stdout);
   //////////////////////reconnect w client and SEND BACK WEIGHTS FOR GLOBAL AGGREGATION///////////////////////////
+  srand(getpid());
+  usleep((rand() % 1000000));
   server_socket = client_tcp_handshake(IP);
   if(server_socket < 0){
     err_dg();
