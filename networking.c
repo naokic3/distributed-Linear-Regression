@@ -33,7 +33,7 @@ int server_setup() {
 
 
   int yes = 1;
-  int sockOpt =  setsockopt(clientd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+  int sockOpt =  setsockopt(clientd, IPPROTO_TCP, TCP_NODELAY, &yes, sizeof(yes));
   err(sockOpt,"sockopt  error");
 
 
@@ -90,6 +90,8 @@ int client_tcp_handshake(char * server_address) {
   }
   int serverd;//socket descriptor here
   serverd = socket(results ->ai_family,results->ai_socktype, results->ai_protocol);
+  int flag = 1;
+  setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
   err(serverd,"socket creation error client side");
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");
