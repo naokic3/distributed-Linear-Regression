@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
   // receive initial data from server
   int rec = recv(server_socket, rbuffer, sizeof(rbuffer), 0);
   if(rec < sizeof(rbuffer)){
-    err_dg();
+    printf("ERROR line 22 client.c");
   }
   int num_points = rbuffer[0];
   int dims = rbuffer[1];
@@ -27,11 +27,11 @@ int main(int argc, char *argv[]) {
     long long total_size = num_points * rowSize * sizeof(double);
     int shmid = shmget(IPC_PRIVATE, total_size, IPC_CREAT | 0666);
     if(shmid < 0){
-      err_dg();
+      printf("ERROR line 30 client.c");
     }
     double* shared = (double*)shmat(shmid, NULL, 0);
     if(shared == (double*)-1){
-        err_dg();
+        printf("ERROR line 34 client.c");
     }
     //printf("shared memory allocated! size: %lld bytes\n", total_size);
 

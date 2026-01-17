@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
       int sent = send(client_socket, &workerP, sizeof(int), 0);
       sent += send(client_socket, &dims, sizeof(int), 0);
       if(sent != sizeof(int) * 2){
-        err_dg();
+        printf("ERROR line 83 server.c");
       }
       ///////////////send data through chunks/////////////////////////
       long long bytes = 0;
@@ -94,15 +94,15 @@ int main(int argc, char *argv[]) {
           sendTo = total_sizeworker - bytes;
         }
         int sent = send(client_socket, dataP + bytes, sendTo, 0);
-        if(sent < 0){
-          err_dg();
+        if(sent == 0){
+          printf("ERROR line 98");
         }
           bytes += sent;
         }
       close(client_socket);
       exit(0);
     }else if(pid <0){
-      printf("error with forking");
+      printf("error with forking server.c");
       close(client_socket);
       exit(0);
     } else{
