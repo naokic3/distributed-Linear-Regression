@@ -1,4 +1,5 @@
 #include "Data_Generate.h"
+#define maxsocketbuffer 65536
 //will be the main server for the distributed computing. Will also macro to ssh into other pcs.
 
 void sighandler(int signo){
@@ -112,8 +113,8 @@ int main(int argc, char *argv[]) {
 
       while(bytes < total_sizeworker){
         long long sendTo;
-        if(total_sizeworker - bytes > 4096){
-          sendTo = 4096;
+        if(total_sizeworker - bytes > maxsocketbuffer){
+          sendTo = maxsocketbuffer;
         }else{
           sendTo = total_sizeworker - bytes;
         }
