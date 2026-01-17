@@ -1,5 +1,5 @@
 FLAGS = -Wall
-PTS = 1000000
+PTS = 10000
 DIMS = 32
 server: server.o networking.o algorithm.o process.o Data_Generate.o
 	gcc -o server server.o networking.o algorithm.o process.o Data_Generate.o -lm
