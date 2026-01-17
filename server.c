@@ -17,8 +17,8 @@ int main(int argc, char *argv[]) {
   signal(SIGINT, sighandler);
   int listen_socket = server_setup();
   printf("Server is listening on port 9848...\n");
-
-  int num_workers = 20;
+  time_t ssh_start = time(NULL);
+  int num_workers = 30;
   char *machine_prefix = "marge";
   char* server_ip = "149.89.40.100"; 
   for(int i = 1; i <= num_workers; i++){
@@ -58,12 +58,15 @@ int main(int argc, char *argv[]) {
       
     }
   }
+  time_t ssh_end = time(NULL);
 
+  time_t send_data_start = time(NULL);
   FILE* file = fopen(filename, "rb");
   if(!file){
     perror("Cannot open file");
     exit(1);
   }
+
   //READING FROM FILE DATA////////////////////////////////////
   int num_points, dims;
   fread(&num_points, sizeof(int), 1, file);
@@ -138,9 +141,10 @@ int main(int argc, char *argv[]) {
     for(int i = 0; i < num_workers; i++){
       wait(NULL);
     }
+    time_t send_data_end = time(NULL);
 
 
-  
+  time_t compute_start = time(NULL);
   printf("\n DONE !!! \n [Master] Waiting for results from workers!!!\n");
   double* weightsfinal = calloc(dims + 1, sizeof(double));
 
@@ -182,6 +186,7 @@ for(int i=0; i < num_workers; i++){
   for (int i = 0; i < num_workers; i++) {
     wait(NULL);
   }
+  time_t compute_end = time(NULL);
   sleep(0.2);
     for(int i = 0; i < num_workers; i++){
     double* weights = calloc(dims + 1, sizeof(double));
@@ -204,8 +209,16 @@ for(int i=0; i < num_workers; i++){
   }
   free(weightsfinal);
   printf("[Master] All workers completed. \n");
+
+
   time_t program_end = time(NULL);
   double total_time = difftime(program_end, program_start);
+  double ssh_time = difftime(ssh_end, ssh_start);
+  double send_data_time = difftime(send_data_end, send_data_start);
+  double compute_time = difftime(compute_end, compute_start);
+  printf("[Master] SSH setup time: %lf seconds\n", ssh_time);
+  printf("[Master] Data sending time: %lf seconds\n", send_data_time);
+  printf("[Master] Computation time: %lf seconds\n", compute_time);
   printf("[Master] Total time: %lf seconds\n", total_time);
   free(data);
   close(listen_socket);
