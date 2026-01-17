@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
         bytesR += n;
     }
     printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);
-    close(server_socket);
+  
 
   /////////////////////////RUN REGRESSIOn///////////////////////////////
   double* weights = regressionFULL(shared, num_points, dims);
