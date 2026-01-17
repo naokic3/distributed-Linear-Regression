@@ -38,7 +38,6 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
 int data_generate(int points, int dims){
     char* filename = "data.txt";
     srand(time(NULL));
-    int rowS = dims + 2;
 
 
     /////////////// DATA GENERATION //////////////////////
@@ -55,24 +54,26 @@ int data_generate(int points, int dims){
     printf(" %f\n\n",trueBias);
 
 
-    double* dataPoints = calloc(points * rowS, sizeof(double)); //initialize memory for all data
-
+    double** dataPoints = calloc(points, sizeof(double*)); //initialize memory for all data
+    for(int i=0;i<points;i++){ //initialize memory for each datapoint n dimensins
+        dataPoints[i] = calloc(dims+2, sizeof(double));
+    }
 
 
 
     for(int i=0;i<points;i++){
-        double* row = &dataPoints[i *rowS];
         double Y = 0;
         for(int x=1;x<=dims;x++){  /// FORMAT IS y =mx +b-----  data[i][0] = y, data[i][1] = x1 ... data[i][dims + 1] = Bias
-            row[x] = randomDouble(-10,10);   // random init dataPoints
-            Y += row[x] * (trueWeights[x]+ NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
+            dataPoints[i][x] = randomDouble(-10,10);   // random init dataPoints
+            Y += dataPoints[i][x] * (trueWeights[x]+ NormalDSampler(0.1,0)); // solve for y while adding random noise to weights
         }
         //for speed compute, place 1 for bias multiplier
-        row[dims + 1] = 1;
+        dataPoints[i][dims + 1] = 1;
 
         //add bias + noise
         Y += trueBias + NormalDSampler(1,0);
-        row[0] = Y;
+        dataPoints[i][0] = Y;
+
 
     }
 
@@ -81,6 +82,9 @@ int data_generate(int points, int dims){
     saveData(filename, points,dims,dataPoints);
     printf("data has been saved to %s\n",filename);
     free(trueWeights);
+    for(int i=0;i<points;i++){
+        free(dataPoints[i]);
+    }
     free(dataPoints);
     return 0;
 
@@ -88,8 +92,7 @@ int data_generate(int points, int dims){
 }
 
 
-void saveData(char* filename, int points, int dims, double* data){//write data into a file!
-
+void saveData(char* filename, int points, int dims, double** data){//write data into a file!
     FILE* fd = fopen(filename,"wb");
     if(fd == NULL){
         err_dg();
@@ -98,7 +101,12 @@ void saveData(char* filename, int points, int dims, double* data){//write data i
     fwrite(&dims, sizeof(int), 1, fd);
     
     int row = dims + 2;
+    double* flat = malloc(points * row * sizeof(double));
     
-    fwrite(data, sizeof(double), points * row, fd);
+    for(int i=0;i<points;i++){
+        memcpy(&flat[i*row], data[i], row* sizeof(double));
+    }
+    fwrite(flat, sizeof(double), points * row, fd);
     fclose(fd);
+    free(flat);
 }

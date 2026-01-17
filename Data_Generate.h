@@ -15,7 +15,6 @@
 #include <sys/shm.h>
 #include <sys/ipc.h>
 #include <sys/wait.h>
-#include <netinet/tcp.h>
 #ifndef PI
 #define PI 3.14159265358979323846
 #define NUMBER_PROCESSES 10
@@ -31,7 +30,7 @@ void err(int i, char* message);
 void err_dg(); // Renamed to avoid conflict with networking err
 double randomDouble(double min, double max);
 double NormalDSampler(int std, int mean);
-void saveData(char* filename, int points, int dims, double* data);
+void saveData(char* filename, int points, int dims, double** data);
 
 //algorithm.c
 double equation(double* weights, double* data_row, int dims);
