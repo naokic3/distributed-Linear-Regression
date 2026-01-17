@@ -7,34 +7,34 @@ Naoki Conning, Turbold Gereltod
 
 ### Project Description:
 
-Our project is a distributed parallel computing algorithm to solve a linear regression. Our code will have a data generator, which generates an n x m dimensional dataset with a pre-specified linear equation plus noise. When the server is run, it executes an ssh command with the executable file call which runs a client file. Those client files will perform handshakes with the server to receive the generated regression data, then fork threads to breakup the data yet again into smaller batches for each thread to compute a regression on. Once each thread is done, it will send its data back to the parent thread. The parent thread averages the weights locally, and sends the averaged equation to the Master server. The master server averages the weights it recieves from its worker clients and prints the global weights.
+Our project is a distributed parallel computing algorithm to solve a linear regression. The architecture is a two level parallelization, where a master server on marge distributes batches of a dataset to multiple worker machines across a network via sockets, and each client worker then parallelizes again by forking processes that operate on shared memory. Each worker performs a traditional Gradient Descent on their batches, then send their fitted functions to the parent thread, who locally averages the weights. The parent thread then sends the locally averaged weights back to the master server, which globally aggregates all results and prints the final regression weights. This project demonstrates understanding of networking, command execution, shared memory, forking, communication with pipes.
 
 ### Architecture Visual
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        MASTER SERVER (marge)                    │
-│  - Generates/loads dataset                                      │
-│  - Distributes data to worker machines                          │
+│  - loads dataset                                                │
+│  - Distributes data to worker clients                           │
 │  - Collects and averages final weights                          │
 └─────────────────────────────────────────────────────────────────┘
                               │
                               │ SSH and TCP
                               ▼
                           (client.c)
-┌──────────────┐   ┌──────────────┐     ┌──────────────┐
-│   Worker 1   │   │   Worker 2   │ ... │   Worker N   │
-└──────────────┘   └──────────────┘     └──────────────┘
-       │                  │                     │
-       ▼                  ▼                     ▼
-  (process.c)                            
- ┌───────────┐                   
- │ Thread 1  │
- └───────────┘
-       :                 
- ┌───────────┐                
- │ Thread 6  │                
- └───────────┘                     
+   ┌──────────────┐   ┌──────────────┐     ┌──────────────┐
+   │   Worker 1   │   │   Worker 2   │ ... │   Worker N   │
+   └──────────────┘   └──────────────┘     └──────────────┘
+          │                  │                     │
+          ▼                  ▼                     ▼
+     (process.c)        (process.c)           (process.c)   
+    ┌───────────┐      ┌───────────┐         ┌───────────┐
+    │ Thread 1  │      │ Thread 1  │         │ Thread 1  │
+    └───────────┘      └───────────┘         └───────────┘
+          :                 :                     :
+    ┌───────────┐      ┌───────────┐         ┌───────────┐
+    │ Thread 6  │      │ Thread 6  │         │ Thread 6  │
+    └───────────┘      └───────────┘         └───────────┘
 ```
 
 ### Instructions:
