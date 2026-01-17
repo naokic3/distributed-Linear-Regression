@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
   int listen_socket = server_setup();
   printf("Server is listening on port 9848...\n");
 
-  int num_workers = 30;
+  int num_workers = 31;
   char *machine_prefix = "marge";
   char* server_ip = "149.89.40.100"; 
   for(int i = 1; i <= num_workers; i++){
@@ -25,7 +25,7 @@ int main(int argc, char *argv[]) {
       char remote_path[256];
       char cmd[512];
       char cwd[256];
-      if(i != 17){
+      if(i != 17 && i != 8){
       getcwd(cwd, sizeof(cwd));
       sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
       sprintf(remote_path, "149.89.40.%d", 100 + i); 
@@ -33,7 +33,7 @@ int main(int argc, char *argv[]) {
       execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
-      } else{
+      } else if (i == 8){
         getcwd(cwd, sizeof(cwd));
       sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
       sprintf(remote_path, "149.89.40.%d", 100 + num_workers+1); 
@@ -41,7 +41,18 @@ int main(int argc, char *argv[]) {
       execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
-      }
+      } else{
+          getcwd(cwd, sizeof(cwd));
+        sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
+        sprintf(remote_path, "149.89.40.%d", 100 + num_workers+2); 
+        printf("[Master] Launching worker on %s\n", remote_path);
+        execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
+        perror("ssh failed");
+        exit(1);
+                                              
+          
+          
+          }
       
     }
   }
@@ -69,7 +80,7 @@ int main(int argc, char *argv[]) {
   //SEND DATA LOOP
   for(int i = 0; i < num_workers; i++){
     int client_socket = server_tcp_handshake(listen_socket);
-    printf("[Master] Connection accepted from %dth worker! iter 1 \n", i);
+    printf("[Master] Connection accepted from %dth worker! iter 1 \n", i+1);
     int pid = fork();
     if(pid == 0) {
       int workerP;
@@ -140,7 +151,7 @@ for(int i=0; i < num_workers; i++){
 
   for(int i=0;i<num_workers;i++){
     int client_socket = server_tcp_handshake(listen_socket);
-    printf("[Master] Connection accepted from %dth worker! iter 2 \n", i);
+    printf("[Master] Connection accepted from %dth worker! iter 2 \n", i+1);
     int pid = fork();
     if(pid == 0){
 
@@ -164,7 +175,7 @@ for(int i=0; i < num_workers; i++){
   } 
   
 
-  printf("[Master] Waiting for all workers to complete...\n");
+  printf("[Master] Waiting for all workers to complete\n");
   for (int i = 0; i < num_workers; i++) {
     wait(NULL);
   }
@@ -172,12 +183,12 @@ for(int i=0; i < num_workers; i++){
     for(int i = 0; i < num_workers; i++){
     double* weights = calloc(dims + 1, sizeof(double));
     read(weight_pipes[i][0], weights, sizeof(double)*(dims + 1));
-    printf("[Master] Received weights from worker %d:\n", i);
-    for(int x = 0; x <= dims; x++) {
-        printf("  w[%d] = %f\n", x, weights[x]);
-        weightsfinal[x] += weights[x];
-    }
-    
+//     printf("[Master] Received weights from worker %d:\n", i);
+     for(int x = 0; x <= dims; x++) {
+//         printf("  w[%d] = %f\n", x, weights[x]);
+         weightsfinal[x] += weights[x];
+     }
+     
     free(weights);
     close(weight_pipes[i][0]);
 }
@@ -189,7 +200,7 @@ for(int i=0; i < num_workers; i++){
     printf("  w[%d] = %f\n", x, weightsfinal[x]);
   }
   free(weightsfinal);
-  printf("[Master] All workers completed. Cleaning up...\n");
+  printf("[Master] All workers completed. \n");
   free(data);
   close(listen_socket);
   return 0;   

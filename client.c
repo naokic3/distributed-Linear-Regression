@@ -62,6 +62,13 @@ int main(int argc, char *argv[]) {
   if(sent < sizeof(double)*(dims + 1)){
     err_dg();
   }
+///getting ip address 
+  struct sockaddr_in local_addr;
+    socklen_t addr_len = sizeof(local_addr);
+      getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
+        char my_ip[INET_ADDRSTRLEN];
+          inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
+          
   close(server_socket);
   shmdt(shared);
   shmctl(shmid, IPC_RMID, NULL);
@@ -72,13 +79,7 @@ int main(int argc, char *argv[]) {
   time_t program_end = time(NULL);
   double total_time = difftime(program_end, program_start);
 
-  ///getting ip address 
-  struct sockaddr_in local_addr;
-  socklen_t addr_len = sizeof(local_addr);
-  getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
-  char my_ip[INET_ADDRSTRLEN];
-  inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
-
+  
   printf("CLIENT %s finished. Time : %lf seconds\n", my_ip, total_time);
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
