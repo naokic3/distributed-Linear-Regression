@@ -11,7 +11,7 @@ int main(int argc, char *argv[]) {
   signal(SIGINT, sighandler);
   char* IP = "149.89.40.100";
   int server_socket = client_tcp_handshake(IP);
-  printf("Connected to server at %s\n", IP);
+ // printf("Connected to server at %s\n", IP);
   int rbuffer[2];
   // receive initial data from server
   int rec = recv(server_socket, rbuffer, sizeof(rbuffer),MSG_WAITALL);
