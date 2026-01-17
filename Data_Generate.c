@@ -36,6 +36,7 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
 
 
 int data_generate(int points, int dims){
+    time_t program_start = time(NULL);
     char* filename = "data.txt";
     srand(time(NULL));
     int rowS = dims + 2;
@@ -82,6 +83,10 @@ int data_generate(int points, int dims){
     printf("data has been saved to %s\n",filename);
     free(trueWeights);
     free(dataPoints);
+    time_t program_end = time(NULL);
+    double total_time = difftime(program_end, program_start);
+    printf("Data generation time: %lf seconds\n", total_time);
+    
     return 0;
 
 
