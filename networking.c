@@ -22,7 +22,7 @@ int server_setup() {
   hints->ai_socktype = SOCK_STREAM; //TCP socket
   hints->ai_flags = AI_PASSIVE; //only needed on server
 
-  int s = getaddrinfo(NULL, "9845", hints, &results);  //Server sets node to NULL
+  int s = getaddrinfo(NULL, "9848", hints, &results);  //Server sets node to NULL
   if(s != 0){
     err(-1,"get addrinfo error");
   }
