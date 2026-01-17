@@ -13,27 +13,28 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        MASTER SERVER (marge)                     │
-│  - Generates/loads dataset                                       │
-│  - Distributes data to worker machines via TCP                   │
-│  - Collects and averages final weights                           │
+│                        MASTER SERVER (marge)                    │
+│  - Generates/loads dataset                                      │
+│  - Distributes data to worker machines                          │
+│  - Collects and averages final weights                          │
 └─────────────────────────────────────────────────────────────────┘
                               │
-                              │ SSH + TCP
+                              │ SSH and TCP
                               ▼
-┌──────────────┐                ┌──────────────┐     ┌──────────────┐
-│   Worker 1   │               │   Worker 2   │     │   Worker N   │
-│  (client.c)  │                 │  (client.c)  │     │  (client.c)  │
-└──────────────┘                 └──────────────┘ ... └──────────────┘
-       │                 │                 │
-       ▼
-(process.c)               ▼                 ▼
-┌───────────┐                   ┌──────────────┐     ┌──────────────┐
-│ Thread 1  │
-└───────────┘                  │ Local Forks  │     │ Local Forks  │
-│           │                   │ (process.c)  │     │ (process.c)  │
-│           │                   │  6 threads   │     │  6 threads   │
-└───────────┘                     └──────────────┘     └──────────────┘
+                          (client.c)
+┌──────────────┐   ┌──────────────┐     ┌──────────────┐
+│   Worker 1   │   │   Worker 2   │ ... │   Worker N   │
+└──────────────┘   └──────────────┘     └──────────────┘
+       │                  │                     │
+       ▼                  ▼                     ▼
+  (process.c)                            
+ ┌───────────┐                   
+ │ Thread 1  │
+ └───────────┘
+       :                 
+ ┌───────────┐                
+ │ Thread 6  │                
+ └───────────┘                     
 ```
 
 ### Instructions:
