@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
   signal(SIGINT, sighandler);
   char* IP = "149.89.40.100";
   int server_socket = client_tcp_handshake(IP);
- // printf("Connected to server at %s\n", IP);
+  printf("Connected to server at %s\n", IP);
   int rbuffer[2];
   // receive initial data from server
   int rec = recv(server_socket, rbuffer, sizeof(rbuffer),MSG_WAITALL);
@@ -63,11 +63,11 @@ int main(int argc, char *argv[]) {
     err_dg();
   }
 ///getting ip address 
-  struct sockaddr_in local_addr;
-    socklen_t addr_len = sizeof(local_addr);
-      getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
-        char my_ip[INET_ADDRSTRLEN];
-          inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
+//   struct sockaddr_in local_addr;
+//     socklen_t addr_len = sizeof(local_addr);
+//       getsockname(server_socket, (struct sockaddr*)&local_addr, &addr_len);
+//         char my_ip[INET_ADDRSTRLEN];
+//           inet_ntop(AF_INET, &local_addr.sin_addr, my_ip, INET_ADDRSTRLEN);
           
   close(server_socket);
   shmdt(shared);
@@ -79,8 +79,8 @@ int main(int argc, char *argv[]) {
   time_t program_end = time(NULL);
   double total_time = difftime(program_end, program_start);
 
-  
-  printf("CLIENT %s finished. Time : %lf seconds\n", my_ip, total_time);
+//   
+//   printf("CLIENT %s finished. Time : %lf seconds\n", my_ip, total_time);
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 

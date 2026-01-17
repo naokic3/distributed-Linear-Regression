@@ -59,7 +59,7 @@ double* regressionFULL(double* shared, int num_points, int dims){
     //printf("initialized result pipes! \n");
     int piece = num_points / NUM_PROCESSES;
 
-    //printf("sent data to workers!! each piece is %d\n\n\n", piece);
+    printf("sent data to workers!! each piece is %d\n\n\n", piece);
 
 
     //WORKER SECTION
@@ -77,7 +77,10 @@ double* regressionFULL(double* shared, int num_points, int dims){
             trainWorker(x,dataC,pointsC,dims,RESULTpipes[x][1]);
             //close(pipes[x][1]);
             exit(0);
-        }
+        }else{
+            printf("fork failed");
+            exit(0);            
+            }
     }
 
 
@@ -135,4 +138,5 @@ void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
     write(pipefd, weights, sizeof(double) * (dims + 1));
     //printf("Worker %d sent weights and exiting\n", id);
     free(weights);
+    exit(0);
 }

@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
   int listen_socket = server_setup();
   printf("Server is listening on port 9848...\n");
 
-  int num_workers = 31;
+  int num_workers = 2;
   char *machine_prefix = "marge";
   char* server_ip = "149.89.40.100"; 
   for(int i = 1; i <= num_workers; i++){
@@ -80,6 +80,8 @@ int main(int argc, char *argv[]) {
   //SEND DATA LOOP
   for(int i = 0; i < num_workers; i++){
     int client_socket = server_tcp_handshake(listen_socket);
+    printf("[PID %d] Distributing %d points to %d local workers (each gets %d)\n", 
+           getpid(), num_points, NUMBER_PROCESSES, pointsworker);
     printf("[Master] Connection accepted from %dth worker! iter 1 \n", i+1);
     int pid = fork();
     if(pid == 0) {
