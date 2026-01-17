@@ -100,8 +100,13 @@ void saveData(char* filename, int points, int dims, double** data){//write data 
     fwrite(&points, sizeof(int), 1, fd);
     fwrite(&dims, sizeof(int), 1, fd);
     
-    for(int i=0; i<points; i++){
-        fwrite(data[i], sizeof(double), dims+2, fd);
+    int row = dims + 2;
+    double* flat = malloc(points * row * sizeof(double));
+    
+    for(int i=0;i<points;i++){
+        memcpy(&flat[i*row], data[i], row* sizeof(double));
     }
+    fwrite(flat, sizeof(double), points * row, fd);
     fclose(fd);
+    free(flat);
 }
