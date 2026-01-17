@@ -38,12 +38,12 @@ int main(int argc, char *argv[]) {
     long long bytesR = 0;
     char* data = (char*)shared;
     while (bytesR < total_size) {
-        long long remain = total_size - bytesR;
-        long long n = recv(server_socket, data + bytesR, remain, 0);
-        if(n <= 0) {
-            printf("Error receiving data from server\n");
-            exit(0);
-        }
+      long long remain = total_size - bytesR;
+      long long n = recv(server_socket, data + bytesR, remain, 0);
+      if(n <= 0) {
+        printf("Error receiving data from server\n");
+        exit(0);
+      }
         bytesR += n;
     }
     printf("[CLIENT] loaded data from socket!!! num_points: %d, dims: %d\n", num_points, dims);

@@ -41,6 +41,7 @@ void average(char* filename, int dims);
 
 //process.c
 void trainWorker(int id, double** data, int points, int dims, int pipefd);
+double* regressionFULL(double* shared, int num_points, int dims);
 
 
 #endif
