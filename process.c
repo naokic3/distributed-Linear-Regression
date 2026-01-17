@@ -17,48 +17,48 @@ void err_dg(){
     exit(0);
 }
 
-int main(int argc, char *argv[]){
+void regresssionFULL(double* shared){
     //clock
     time_t program_start = time(NULL);
 
     // call data generate.
 
-    char* filename = "data.txt";
-    FILE* file = fopen(filename, "r");
-    if(!file){
-        perror("Cannot open file");
-        exit(1);
-    }
+    // char* filename = "data.txt";
+    // FILE* file = fopen(filename, "r");
+    // if(!file){
+    //     perror("Cannot open file");
+    //     exit(1);
+    // }
     
 
 
-    int num_points, dims;
-    fread(&num_points, sizeof(int), 1, file);
-    fread(&dims, sizeof(int), 1, file);  //num points / dims
+    // int num_points, dims;
+    // fread(&num_points, sizeof(int), 1, file);
+    // fread(&dims, sizeof(int), 1, file);  //num points / dims
 
-    //GET SHARED MEMORY .........................-------------------------------------------------------------------------------------------
-    int rowSize = dims + 2; 
-    long long total_size = num_points * rowSize * sizeof(double);
-    int shmid = shmget(IPC_PRIVATE, total_size, IPC_CREAT | 0666);
-    if(shmid < 0){
-        err_dg();
-    }
-    double* shared = (double*)shmat(shmid, NULL, 0);
-    if(shared == (double*)-1){
-        err_dg();
-    }
-    printf("shared memory allocated! size: %lld bytes\n", total_size);
+    // //GET SHARED MEMORY .........................-------------------------------------------------------------------------------------------
+    // int rowSize = dims + 2; 
+    // long long total_size = num_points * rowSize * sizeof(double);
+    // int shmid = shmget(IPC_PRIVATE, total_size, IPC_CREAT | 0666);
+    // if(shmid < 0){
+    //     err_dg();
+    // }
+    // double* shared = (double*)shmat(shmid, NULL, 0);
+    // if(shared == (double*)-1){
+    //     err_dg();
+    // }
+    // printf("shared memory allocated! size: %lld bytes\n", total_size);
 
 
 
-    //--------------LOAD DATA INTO SHARED MEMORY-----------------------------------------------------------------------------------------------
-    double** data = calloc(num_points, sizeof(double*));
-    for(int i=0; i<num_points; i++){
-        fread(&shared[i*rowSize], sizeof(double), rowSize,file);
-    }
-    fclose(file);
+    // //--------------LOAD DATA INTO SHARED MEMORY-----------------------------------------------------------------------------------------------
+    // //double** data = calloc(num_points, sizeof(double*));
+    // for(int i=0; i<num_points; i++){
+    //     fread(&shared[i*rowSize], sizeof(double), rowSize,file);
+    // }
+    // fclose(file);
     
-    printf("loaded data from file!!! num_points: %d, dims: %d\n", num_points, dims);
+    // printf("loaded data from file!!! num_points: %d, dims: %d\n", num_points, dims);
 
 
 
@@ -129,14 +129,10 @@ int main(int argc, char *argv[]){
     }
     printf("\n");
 
-    for(int i=0;i<num_points;i++) free(data[i]);
-    free(data);
 
     time_t program_end = time(NULL);
     double total_time = difftime(program_end, program_start);
     printf("Total program time: %f seconds\n", total_time);
-
-    return 0;
 }
 
 
