@@ -25,6 +25,7 @@ int main(int argc, char *argv[]) {
       char remote_path[256];
       char cmd[512];
       char cwd[256];
+      if(i != 17){
       getcwd(cwd, sizeof(cwd));
       sprintf(cmd, "cd %s && ./client %s", cwd, server_ip);
       sprintf(remote_path, "149.89.40.%d", 100 + i); 
@@ -32,6 +33,8 @@ int main(int argc, char *argv[]) {
       execlp("ssh", "ssh", remote_path, cmd, NULL); //149.89.40.(100-134)
       perror("ssh failed");
       exit(1);
+      }
+      
     }
   }
 
