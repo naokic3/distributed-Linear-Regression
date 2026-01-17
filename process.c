@@ -112,9 +112,9 @@ double* regressionFULL(double* shared, int num_points, int dims){
         weights_final[i] = weights_final[i] / NUM_PROCESSES;
     }
     //printf("Final weights:\n");
-    for(int i=0;i<(dims+1);i++){
-        printf("%f ",weights_final[i]);
-    }
+    //for(int i=0;i<(dims+1);i++){
+    //    printf("%f ",weights_final[i]);
+    //}
     //printf("\n");
 
 
