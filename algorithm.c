@@ -2,6 +2,7 @@
 double gradient(double* weights, double** data, int dims,int points, double learningRate){
     // gradient: partial derivative with respect to p_subn of parameter of 1/2m * (sum of all data points (yhat - y) ^ 2)
   double grad[dims+1];
+  memset(grad, 0, sizeof(double) * (dims + 1));
   double lrdivpts = learningRate / (double) points;
   for(int i=0;i<points;i++){
     double* data_row = data[i];
@@ -33,14 +34,9 @@ double* regress(double* weights, double** data, int dims,int points, double lear
   }
   int iter = 0;
   double grad = gradient(weights,data,dims,points,learningRate); //initial grad
-  while(grad > 0.2){
+  while(grad > 0.2 && iter < 10000){
     grad = gradient(weights,data,dims,points,learningRate); //run grad descent
   
-  if(iter % 1000 == 0 && grad < 1.0){
-    learningRate *= 1.1; 
-  }else if(iter % 1000 == 0 && grad >= 1.0){
-    learningRate *= 0.5; 
-  }
   iter++;
   }
   return weights;
