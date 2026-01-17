@@ -35,17 +35,8 @@ double NormalDSampler(int std, int mean){ //generates a random number based on a
 }
 
 
-int main(int argc, char *argv[]){
+int data_generate(int points, int dims){
     char* filename = "data.txt";
-    int points,dims;
-    if(argc == 3){
-        points = atoi(argv[1]);
-        dims = atoi(argv[2]);
-    }else{
-        printf("wrong input!  # data points, dimensions\n");
-        exit(0);
-    }
-
     srand(time(NULL));
 
 
