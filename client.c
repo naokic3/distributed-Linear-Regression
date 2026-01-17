@@ -9,7 +9,6 @@ void sighandler(int signo){
 
 int main(int argc, char *argv[]) {
   setbuf(stdout, NULL);
-  printf("client start PID:%d PPID:%d\n", getpid(), getppid());
   fflush(stdout);
   time_t program_start = time(NULL);
   signal(SIGINT, sighandler);
@@ -63,7 +62,6 @@ int main(int argc, char *argv[]) {
   /////////////////////////RUN REGRESSIOn///////////////////////////////
   fflush(stdout);
   double* weights = regressionFULL(shared, num_points, dims);
-  printf("client reconnecting, PID:%d\n", getpid());
   fflush(stdout);
   //////////////////////reconnect w client and SEND BACK WEIGHTS FOR GLOBAL AGGREGATION///////////////////////////
   server_socket = client_tcp_handshake(IP);
