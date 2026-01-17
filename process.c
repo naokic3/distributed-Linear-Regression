@@ -1,6 +1,6 @@
 
 #include "Data_Generate.h"
-#define NUM_PROCESSES 6
+#define NUM_PROCESSES 5
 #include <time.h>
 /// 1 is WRITE END, 0 is READ END
 
@@ -78,6 +78,8 @@ double* regressionFULL(double* shared, int num_points, int dims){
             trainWorker(x,dataC,pointsC,dims,RESULTpipes[x][1]);
             //close(pipes[x][1]);
             exit(0);
+        }else if(pid > 0){
+            close(RESULTpipes[x][1]);
         }else{
             printf("fork failed");
             exit(0);            
