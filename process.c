@@ -5,7 +5,7 @@
 /// 1 is WRITE END, 0 is READ END
 
 
-double* regressionFULL(double* shared, int num_points, int dims){
+double* regresssionFULL(double* shared, int num_points, int dims){
     //clock
     time_t program_start = time(NULL);
 
@@ -56,10 +56,10 @@ double* regressionFULL(double* shared, int num_points, int dims){
         }
     }
 
-    printf("initialized result pipes! \n");
+    //printf("initialized result pipes! \n");
     int piece = num_points / NUM_PROCESSES;
 
-    printf("sent data to workers!! each piece is %d\n\n\n", piece);
+    //printf("sent data to workers!! each piece is %d\n\n\n", piece);
 
 
     //WORKER SECTION
@@ -93,7 +93,7 @@ double* regressionFULL(double* shared, int num_points, int dims){
         //printf("Worker %d has finished PARENT SIDE\n", i);
     }
 
-    printf("All workers have finished training!! Now collecting weights\n");
+    //printf("All workers have finished training!! Now collecting weights\n");
     //adding up the weights for all processes
     double* weights_final = calloc(dims+1,sizeof(double));
     for(int i=0;i<NUM_PROCESSES;i++){
@@ -111,16 +111,16 @@ double* regressionFULL(double* shared, int num_points, int dims){
     for(int i=0;i<(dims+1);i++){
         weights_final[i] = weights_final[i] / NUM_PROCESSES;
     }
-    printf("Final weights:\n");
+    //printf("Final weights:\n");
     for(int i=0;i<(dims+1);i++){
         printf("%f ",weights_final[i]);
     }
-    printf("\n");
+    //printf("\n");
 
 
     time_t program_end = time(NULL);
     double total_time = difftime(program_end, program_start);
-    printf("Total program time: %f seconds\n", total_time);
+    //printf("Total program time: %f seconds\n", total_time);
     shmdt(shared);
     return weights_final;
 }
