@@ -29,3 +29,6 @@ Started work on communication between pipes, parallel processing.
 Heavy debugging day for algorithm.c and process.c. Got parallel compute version with no networking working. Optimized algorithm after realizing pipe buffers are max 64kb. Switched to shared memory. Branched off optimization to work on improvements.
 
 ### 2026-01-14 - Sick 1/14
+
+### 2026-01-15 - Started actual network distribution process, hooked up to regression (still requires some debugging)
+Turo got handshake, client ssh working, I then got data transfer process working. Server reads from file of data and sends a slice to each client. The client reads directly into shared memory and runs regression. Once a client is done, it writes the final weights back to the server to be aggregated at the end.
