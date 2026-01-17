@@ -72,6 +72,8 @@ int server_tcp_handshake(int listen_socket){
   int bufSize = socketbuffer;
   setsockopt(client_socket, SOL_SOCKET, SO_RCVBUF, &bufSize, sizeof(bufSize));
   setsockopt(client_socket, SOL_SOCKET, SO_SNDBUF, &bufSize, sizeof(bufSize));
+  int flag = 1;
+  //setsockopt(client_socket, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
   //accept() the client connection
   return client_socket;
 }
@@ -98,7 +100,7 @@ int client_tcp_handshake(char * server_address) {
   serverd = socket(results ->ai_family,results->ai_socktype, results->ai_protocol);
   int flag = 1;
   //setsockopt(serverd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag));
-  err(serverd,"socket creation error client side");
+  //err(serverd,"socket creation error client side");
   int conn = connect(serverd,results->ai_addr,results->ai_addrlen);
   err(conn,"connection error client side");
   int bufSize = socketbuffer;

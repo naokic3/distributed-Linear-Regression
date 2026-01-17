@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
   fflush(stdout);
   //////////////////////reconnect w client and SEND BACK WEIGHTS FOR GLOBAL AGGREGATION///////////////////////////
   srand(getpid());
-  usleep((rand() % 1000000));
+  usleep((rand() % 500000));
   server_socket = client_tcp_handshake(IP);
   if(server_socket < 0){
     err_dg();

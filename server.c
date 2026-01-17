@@ -18,7 +18,7 @@ int main(int argc, char *argv[]) {
   int listen_socket = server_setup();
   printf("Server is listening on port 9848...\n");
   time_t ssh_start = time(NULL);
-  int num_workers = 30;
+  int num_workers = 20;
   char *machine_prefix = "marge";
   char* server_ip = "149.89.40.100"; 
   for(int i = 1; i <= num_workers; i++){
