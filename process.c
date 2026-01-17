@@ -67,6 +67,15 @@ double* regressionFULL(double* shared, int num_points, int dims){
     for(int x=0;x<NUM_PROCESSES;x++){
         int pid = fork();
         if(pid == 0){
+            close(RESULTpipes[x][0]);                     
+            for(int i = 0; i < NUM_PROCESSES; i++){
+               if(i != x){
+                  close(RESULTpipes[i][0]);
+                   close(RESULTpipes[i][1]);
+               }
+                }
+            
+            
             //CHILD PROCESS
             int start = x * piece;
             int pointsC = piece;
@@ -141,6 +150,7 @@ void trainWorker(int id,double** data, int num_points, int dims,int pipefd){
     //printf("Worker %d STEP2\n", id);
     write(pipefd, weights, sizeof(double) * (dims + 1));
     //printf("Worker %d sent weights and exiting\n", id);
+    close(pipefd);
     free(weights);
     exit(0);
 }
