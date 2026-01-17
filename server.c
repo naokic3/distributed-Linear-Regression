@@ -115,6 +115,7 @@ int main(int argc, char *argv[]) {
     }
   
   printf("\n DONE !!! \n [Master] Waiting for results from workers!!!\n");
+  double* weightsfinal = calloc(dims + 1, sizeof(double));
   for(int i=0;i<num_workers;i++){
     int client_socket = server_tcp_handshake(listen_socket);
     printf("[Master] Connection accepted from %dth worker! iter 2 \n", i);
@@ -124,10 +125,14 @@ int main(int argc, char *argv[]) {
       // receive gradient result
       double* weights = calloc(dims + 1, sizeof(double));
       recv(client_socket, weights, sizeof(double)*(dims + 1), 0);
-      printf("[Master] Received weights from worker %d:\n", i);
-      for (int x = 0; x <= dims; x++) {
-        printf("  w[%d] = %f\n", x, weights[x]);
+      for(int x = 0; x <= dims; x++) {
+        weightsfinal[x] += weights[x];
       }
+      free(weights);
+      //printf("[Master] Received weights from worker %d:\n", i);
+      //for(int x = 0; x <= dims; x++) {
+      //  printf("  w[%d] = %f\n", x, weights[x]);
+      //}
       close(client_socket);
       exit(0);
   } else if(pid <0){
@@ -144,6 +149,14 @@ int main(int argc, char *argv[]) {
   for (int i = 0; i < num_workers; i++) {
     wait(NULL);
   }
+  for(int x = 0; x <= dims; x++) {
+    weightsfinal[x] /= (double)num_workers;
+  }
+  printf("[Master] Final averaged weights:\n");
+  for(int x = 0; x <= dims; x++) {
+    printf("  w[%d] = %f\n", x, weightsfinal[x]);
+  }
+  free(weightsfinal);
   printf("[Master] All workers completed. Cleaning up...\n");
   free(data);
   close(listen_socket);
