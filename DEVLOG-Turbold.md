@@ -23,14 +23,17 @@ Researched how to utilize exec, forks, and ssh for the distributed computing.
 5. Server machine will be interacting with client machines via sockets to collect parameters to average out. 
 made base server.c and client.c files and fixed all headers/structure.
 
+### 2026-01-13 -> 2026-01-13 - Sick
+Sick
+
 ### 2026-01-14 - get code ssh with execlp and setup make commands for client file
 - made changes to how we execlp to access clients with the correct ip addresses.
 - set up commands in makefile to allow client files to run a command:
   - clients will need to: fork, exec, exit, parent should wait and then
   - return dimensions from data.txt.
 
-### 2026-01-14 - cleanup
-- cleaned up file structure and made a test-flow for running our project.
+### 2026-01-15 - Networking Tie in.
+- Debugged networking issue, including formulating a new efficient/worth-it strategy for data distribution and aggregation.
 
-### 2026-01-14 - setup ssh identities
-- setup ssh identities for each lab machine and tested ssh commands manually.
+### 2026-01-15 - cleanup
+- cleaned up file structure, user instructions and introduction, and made a test-flow for running our project.
