@@ -44,5 +44,8 @@ void average(char* filename, int dims);
 void trainWorker(int id, double** data, int points, int dims, int pipefd);
 double* regressionFULL(double* shared, int num_points, int dims);
 
+//generate.c
+int data_generate(int points,int dims);
+
 
 #endif
