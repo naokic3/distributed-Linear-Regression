@@ -45,17 +45,14 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
 ```
 
 ### Instructions:
-User must be on marge, or sshed onto marge to initiate the server. Run "make data" to create the dataset. The preset dataset is 100000 points with 32 dimensions per point. You can change it by editing simple numerical variables in the makefile. 
-
-***MUST BE ON MARGE***
-1. run "make data && make server && make client"
-2. (optional) ./generate <num_data_points> <num_dimensions> (custom dataset dimensions)
-3. run "./server"
-4. compare results!
+User must be on marge, or sshed onto marge to initiate the server. The preset dataset generation condition is 100000 points with 32 dimensions per point. You can change it by editing simple numerical variables in the makefile. Run "make all" to compile files needed and run the distributed computing. Compare results!
 
 
 ### Resources/ References:
 - https://www.jmlr.org/papers/volume14/zhang13b/zhang13b.pdf
 - https://beej.us/guide/bgnet/html/
 
-NOTE: Naoki worked on the wrong repo for ~2 days. DEVLOG and work for those days was copied over, but timeline history can be viewed in the repo: https://github.com/Stuycs-K/p03-finalproject-naokic2#
+NOTE: 
+- Naoki worked on the wrong repo for ~2 days. DEVLOG and work for those days was copied over, but timeline history can be viewed in the repo: https://github.com/Stuycs-K/p03-finalproject-naokic2#
+- Turo was late to the project due to being in Mongolia over Winter Break.
+
