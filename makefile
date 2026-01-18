@@ -3,6 +3,7 @@ PTS = 100000
 DIMS = 32
 
 all: data client server
+	./server
 
 server: server.o networking.o algorithm.o process.o Data_Generate.o
 	gcc -o server server.o networking.o algorithm.o process.o Data_Generate.o -lm
