@@ -5,6 +5,8 @@
 
 Naoki Conning, Turbold Gereltod
 
+Video Link: https://drive.google.com/file/d/1bfcbA19pPWhVRZyW-G9eS9Tw4Rm_2yOw/view?usp=drive_link
+
 ### Project Description:
 
 Our project is a distributed parallel computing algorithm to solve a linear regression. The architecture is a two level parallelization, where a master server on marge distributes batches of a dataset to multiple worker machines across a network via sockets, and each client worker then parallelizes again by forking processes that operate on shared memory. Each worker performs a traditional Gradient Descent on their batches, then send their fitted functions to the parent thread, who locally averages the weights. The parent thread then sends the locally averaged weights back to the master server, which globally aggregates all results and prints the final regression weights. This project demonstrates understanding of networking, command execution, shared memory, forking, communication with pipes.
