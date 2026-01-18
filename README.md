@@ -28,11 +28,11 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
           ▼                  ▼                     ▼
      (process.c)        (process.c)           (process.c)   
     ┌───────────┐      ┌───────────┐         ┌───────────┐
-    │ Thread 1  │      │ Thread 1  │         │ Thread 1  │
+    │Processes 1│      │Processes 1│         │Processes 1│
     └───────────┘      └───────────┘         └───────────┘
           :                 :                     :
     ┌───────────┐      ┌───────────┐         ┌───────────┐
-    │ Thread 6  │      │ Thread 6  │         │ Thread 6  │
+    │Processes 6│      │Processes 6│         │Processes 6│
     └───────────┘      └───────────┘         └───────────┘
                               │ 
                               ▼
