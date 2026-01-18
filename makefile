@@ -19,7 +19,6 @@ generate: generate.o Data_Generate.o algorithm.o
 
 data: generate
 	./generate $(PTS) $(DIMS)
-	cp data.txt ~/
 
 clean:
 	rm -f *.o server client generate data.txt
