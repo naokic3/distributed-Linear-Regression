@@ -15,8 +15,7 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
 ┌─────────────────────────────────────────────────────────────────┐
 │                        MASTER SERVER (marge)                    │
 │  - loads dataset                                                │
-│  - Distributes data to worker clients                           │
-│  - Collects and averages final weights                          │
+│  - Distributes data to worker clients                           │               │
 └─────────────────────────────────────────────────────────────────┘
                               │
                               │ SSH and TCP
@@ -35,10 +34,18 @@ Our project is a distributed parallel computing algorithm to solve a linear regr
     ┌───────────┐      ┌───────────┐         ┌───────────┐
     │ Thread 6  │      │ Thread 6  │         │ Thread 6  │
     └───────────┘      └───────────┘         └───────────┘
+                              │ 
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        MASTER SERVER (marge)                    │
+│  - Receives back all the finished weights                       │
+│  - Collects and averages final weights                          │
+└─────────────────────────────────────────────────────────────────┘
+
 ```
 
 ### Instructions:
-User must be on marge, or sshed onto marge to initiate the server. run "make data" to create the dataset. The preset dataset is 100000 points with 32 dimensions per point. You can change it by running "./generate <num_data_points> <num_dimensions>". Then run "make server" and "make client" to compile the server,client, and algorithm files. the user can then run the regression with ./server. Results of the fitted weights will be printed, which can be compared to the initial setup weights. 
+User must be on marge, or sshed onto marge to initiate the server. Run "make data" to create the dataset. The preset dataset is 100000 points with 32 dimensions per point. You can change it by editing simple numerical variables in the makefile. 
 
 ***MUST BE ON MARGE***
 1. run "make data && make server && make client"
